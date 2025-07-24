@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Import Auth UI Enhancer plugin styles (akan dicapture tailwind build) --- */
+/* Anda bisa tambahkan CSS custom di sini jika mau */
