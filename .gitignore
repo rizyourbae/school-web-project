@@ -21,3 +21,44 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+# Environment
+.env
+.env.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Laravel
+/vendor
+/node_modules
+npm-debug.log
+yarn-error.log
+.env
+storage/
+bootstrap/cache/*.php
+!.gitkeep
+
+# SQLite
+*.sqlite
+*.sqlite3
+
+# Logs
+.log
+
+# Temporary
+*.tmp
+*.temp
+
+# Uploads
+/public/storage
+
+# Filament
+/public/filament/assets
