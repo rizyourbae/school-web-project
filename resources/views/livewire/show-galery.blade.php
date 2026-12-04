@@ -1,19 +1,11 @@
 <main class="main">
-    <!-- Page Title -->
-    <div class="page-title dark-background position-relative"
-        style="background-image: url(assets/img/education/lapangan.webp);">
-        <div class="container position-relative">
-            <h1>Galeri</h1>
-            <p class="subtitle">Galeri foto madrasah menampilkan berbagai kegiatan, fasilitas, dan momen penting di
-                lingkungan madrasah kami.</p>
-            <nav class="breadcrumbs">
-                <ol>
-                    <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
-                    <li class="current">Galeri</li>
-                </ol>
-            </nav>
-        </div>
-    </div><!-- End Page Title -->
+    <x-page-header
+        title="Galeri"
+        subtitle="Galeri foto madrasah menampilkan berbagai kegiatan, fasilitas, dan momen penting di lingkungan madrasah kami."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('home')],
+            ['label' => 'Galeri'],
+        ]" />
 
     <!-- Students Life Section -->
     <section id="students-life" class="students-life section">
@@ -28,7 +20,7 @@
                     <p>{{ $hero->subtitle }}</p>
                 </div>
                 @if ($hero->image)
-                <img src="{{ asset('storage/' . $hero->image) }}" alt="Campus Life" class="img-fluid">
+                <img src="{{ asset('storage/' . $hero->image) }}" alt="{{ $hero->title }}" class="img-fluid" loading="lazy">
                 @endif
             </div>
             @endif
@@ -42,7 +34,7 @@
                 </div>
 
                 <div class="row g-3">
-                    @foreach ($galleries as $gallery)
+                    @forelse ($galleries as $gallery)
                     @php
                     // index pattern: 1,2,3 => col-md-4, 4,5 => col-md-6, repeat
                     $patternIndex = ($loop->iteration - 1) % 5;
@@ -58,7 +50,12 @@
                             </div>
                         </a>
                 </div>
-                @endforeach
+                @empty
+                <div class="col-12">
+                    <x-empty-state icon="bi-images" title="Belum ada foto galeri"
+                        message="Dokumentasi foto kegiatan dan kehidupan madrasah akan tampil di sini." />
+                </div>
+                @endforelse
             </div>
             <div class="mt-4">
                 {!! $galleries->links('vendor.pagination.gallery-pagination') !!}

@@ -1,17 +1,11 @@
 <main class="main">
-    <!-- Page Title -->
-    <div class="page-title dark-background" style="background-image: url(assets/img/education/lapangan.webp);">
-        <div class="container position-relative">
-            <h1>Profil MAN 2</h1>
-            <p>MAN 2 Samarinda, madrasah unggulan berprestasi dan berkarakter Islami.</p>
-            <nav class="breadcrumbs">
-                <ol>
-                    <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
-                    <li class="current">Profil MAN 2</li>
-                </ol>
-            </nav>
-        </div>
-    </div><!-- End Page Title -->
+    <x-page-header
+        title="Profil MAN 2"
+        subtitle="MAN 2 Samarinda, madrasah unggulan berprestasi dan berkarakter Islami."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('home')],
+            ['label' => 'Profil MAN 2'],
+        ]" />
 
     <!-- History Section -->
     <section id="history" class="history section">
@@ -50,7 +44,7 @@
                 <div class="col-lg-6">
                     <div class="about-image" data-aos="zoom-in" data-aos-delay="300">
                         @if ($profile?->gambar)
-                        <img src="{{ asset('storage/' . $profile->gambar) }}" alt="Campus" class="img-fluid rounded">
+                        <img src="{{ asset('storage/' . $profile->gambar) }}" alt="Campus" class="img-fluid rounded" loading="lazy">
                         @endif
 
                         <div class="mission-vision" data-aos="fade-up" data-aos-delay="400">
@@ -86,8 +80,8 @@
                 <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
                     <div class="about-image">
                         @if ($profile?->foto_kepala)
-                        <img src="{{ asset('storage/' . $profile->foto_kepala) }}" alt="Our Leadership Team"
-                            class="img-fluid rounded">
+                        <img src="{{ asset('storage/' . $profile->foto_kepala) }}" alt="Kepala MAN 2 Samarinda"
+                            class="img-fluid rounded" loading="lazy">
                         @endif
                     </div>
                 </div>
@@ -103,12 +97,12 @@
 
                 <div class="leadership-team">
                     <div class="row">
-                        @foreach ($leaders as $leader)
+                        @forelse ($leaders as $leader)
                         <div class="col-lg-3 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
                             <div class="leader-card">
                                 <div class="leader-image">
-                                    <img src="{{ asset('storage/' . $leader->foto) }}" alt="foto-pimpinan"
-                                        class="img-fluid">
+                                    <img src="{{ $leader->foto ? asset('storage/' . $leader->foto) : asset('assets/img/education/teacher-1.webp') }}"
+                                        alt="{{ $leader->nama }}" class="img-fluid" loading="lazy">
                                 </div>
                                 <div class="leader-info">
                                     <h4>{{ $leader->nama }}</h4>
@@ -117,7 +111,12 @@
                                 </div>
                             </div>
                         </div>
-                        @endforeach
+                        @empty
+                        <div class="col-12">
+                            <x-empty-state icon="bi-people" title="Belum ada data pimpinan"
+                                message="Data pimpinan dan pejabat madrasah akan tampil di sini." />
+                        </div>
+                        @endforelse
                     </div>
 
                 </div>

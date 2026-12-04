@@ -1,17 +1,11 @@
 <main class="main">
-    <!-- Page Title -->
-    <div class="page-title dark-background" style="background-image: url(assets/img/education/lapangan.webp);">
-        <div class="container position-relative">
-            <h1>Guru &amp; Staff</h1>
-            <p>Daftar Guru dan Staff MAN 2 Samarinda.</p>
-            <nav class="breadcrumbs">
-                <ol>
-                    <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
-                    <li class="current">Guru &amp; Staff</li>
-                </ol>
-            </nav>
-        </div>
-    </div><!-- End Page Title -->
+    <x-page-header
+        title="Guru & Staff"
+        subtitle="Daftar Guru dan Staff MAN 2 Samarinda."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('home')],
+            ['label' => 'Guru & Staff'],
+        ]" />
 
     <!-- Faculty  Staff Section -->
     <section id="faculty--staff" class="faculty--staff section">
@@ -24,7 +18,7 @@
                         <div class="input-group">
                             <input type="text" wire:model.live.debounce.300ms="q" class="form-control"
                                 placeholder="Kolom Pencarian">
-                            <button class="btn search-btn" type="submit"><i class="bi bi-search"></i></button>
+                            <button class="btn search-btn" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
                         </div>
                         <div class="filters mt-3">
                             <div class="form-check form-check-inline">
@@ -74,8 +68,8 @@
                         <div class="col-md-6 col-lg-4">
                             <div class="faculty-card">
                                 <div class="faculty-image">
-                                    <img src="{{ $staff->photo ? asset('storage/' . $staff->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($staff->name) }}"
-                                        class="img-fluid" alt="{{ $staff->name }}">
+                                    <img src="{{ $staff->photo ? asset('storage/' . $staff->photo) : asset('assets/img/education/teacher-1.webp') }}"
+                                        class="img-fluid" alt="{{ $staff->name }}" loading="lazy">
                                 </div>
                                 <div class="faculty-info">
                                     <h4>{{ $staff->name }}</h4>
@@ -90,13 +84,9 @@
                         </div>
                         @empty
                         <div class="col-12">
-                            <div class="alert alert-info">
-                                @if ($q)
-                                Nama yang anda cari tidak ada.
-                                @else
-                                Belum ada data untuk kategori <b>{{ $activeCategory }}</b>.
-                                @endif
-                            </div>
+                            <x-empty-state icon="bi-person-x"
+                                :title="$q ? 'Data tidak ditemukan' : 'Belum ada data'"
+                                :message="$q ? 'Tidak ada guru atau staf yang cocok dengan pencarian Anda.' : 'Belum ada data untuk kategori ' . $activeCategory . '.'" />
                         </div>
                         @endforelse
                     </div>

@@ -1,19 +1,11 @@
 <main class="main">
-
-    <!-- Page Title -->
-    <div class="page-title dark-background" style="background-image: url(assets/img/education/lapangan.webp);">
-        <div class="container position-relative">
-            <h1>Kontak Madrasah</h1>
-            <p>Hubungi Kami Untuk Informasi Lebih Lanjut.</p>
-            <nav class="breadcrumbs">
-                <ol>
-                    <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
-                    <li class="current">Kontak</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    <!-- End Page Title -->
+    <x-page-header
+        title="Kontak Madrasah"
+        subtitle="Hubungi Kami Untuk Informasi Lebih Lanjut."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('home')],
+            ['label' => 'Kontak'],
+        ]" />
 
     <!-- Contact Section -->
     <section id="contact" class="contact section">
@@ -67,7 +59,7 @@
             <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.6721253457154!2d117.1499372!3d-0.4904883!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2df67f136f3bbe65%3A0x52ab3b6585ecdc7d!2sMadrasah%20Aliyah%20Negeri%202%20Samarinda!5e0!3m2!1sid!2sid!4v1751500993872!5m2!1sid!2sid"
                 width="100%" height="500" style="border:0;" allowfullscreen="" loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                referrerpolicy="no-referrer-when-downgrade" title="Lokasi MAN 2 Samarinda"></iframe>
         </div>
 
         <!-- Contact Form Section (Overlapping) -->
@@ -77,8 +69,15 @@
                     <div class="contact-form-wrapper">
                         <h2 class="text-center mb-4">WhatsApp Kami</h2>
 
-                        <!-- Ubah action menjadi "#" dan gunakan onsubmit -->
-                        <form onsubmit="sendMessage(); return false;" class="php-email-form">
+                        @php
+                        $rawPhone = preg_replace('/\D+/', '', $contact?->no_hp ?? '628115817272');
+                        if (str_starts_with($rawPhone, '0')) {
+                        $rawPhone = '62' . substr($rawPhone, 1);
+                        }
+                        $waPhone = $rawPhone ?: '628115817272';
+                        @endphp
+
+                        <form onsubmit="sendMessage(this); return false;" data-wa-phone="{{ $waPhone }}" class="php-email-form">
                             <div class="row g-3">
 
                                 <!-- Nama -->
@@ -98,7 +97,7 @@
                                         <div class="input-with-icon">
                                             <i class="bi bi-envelope"></i>
                                             <input type="email" class="form-control" name="email" id="email"
-                                                placeholder="email" required>
+                                                placeholder="Email" required>
                                         </div>
                                     </div>
                                 </div>
@@ -134,21 +133,22 @@
 
                         <!-- SCRIPT Kirim ke WhatsApp -->
                         <script>
-                            function sendMessage() {
-                                const name = document.getElementById("name").value;
-                                const email = document.getElementById("email").value;
-                                const subject = document.getElementById("subject").value;
-                                const message = document.getElementById("message").value;
+                            window.sendMessage = function(form) {
+                                const phone = form.dataset.waPhone || "628115817272";
+                                const name = form.querySelector("#name").value;
+                                const email = form.querySelector("#email").value;
+                                const subject = form.querySelector("#subject").value;
+                                const message = form.querySelector("#message").value;
 
-                                const url = "https://api.whatsapp.com/send?phone=628115817272&text=" +
+                                const url = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(phone) + "&text=" +
                                     "Halo%20MAN%202%20Samarinda.%0A" +
                                     "Saya%3A%20*" + encodeURIComponent(name) + "*%0A" +
                                     "Email%3A%20*" + encodeURIComponent(email) + "*%0A" +
                                     "Subjek%3A%20*" + encodeURIComponent(subject) + "*%0A%0A" +
                                     "*" + encodeURIComponent(message) + "*";
 
-                                window.open(url, "_blank");
-                            }
+                                window.open(url, "_blank", "noopener,noreferrer");
+                            };
                         </script>
 
                     </div>

@@ -1,171 +1,252 @@
 /**
-* Template Name: NiceSchool
-* Template URL: https://bootstrapmade.com/nice-school-bootstrap-education-template/
-* Updated: May 10 2025 with Bootstrap v5.3.6
-* Author: BootstrapMade.com
-* License: https://bootstrapmade.com/license/
-*/
+ * Template Name: NiceSchool
+ * Template URL: https://bootstrapmade.com/nice-school-bootstrap-education-template/
+ * Updated: May 10 2025 with Bootstrap v5.3.6
+ * Author: BootstrapMade.com
+ * License: https://bootstrapmade.com/license/
+ */
 
-(function() {
-  "use strict";
+(function () {
+    "use strict";
 
-  /**
-   * Apply .scrolled class to the body as the page is scrolled down
-   */
-  function toggleScrolled() {
-    const selectBody = document.querySelector('body');
-    const selectHeader = document.querySelector('#header');
-    if (!selectHeader.classList.contains('scroll-up-sticky') && !selectHeader.classList.contains('sticky-top') && !selectHeader.classList.contains('fixed-top')) return;
-    window.scrollY > 100 ? selectBody.classList.add('scrolled') : selectBody.classList.remove('scrolled');
-  }
+    let glightboxInstance = null;
+    let isotopeInstances = [];
 
-  document.addEventListener('scroll', toggleScrolled);
-  window.addEventListener('load', toggleScrolled);
-
-  /**
-   * Mobile nav toggle
-   */
-  const mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
-
-  function mobileNavToogle() {
-    document.querySelector('body').classList.toggle('mobile-nav-active');
-    mobileNavToggleBtn.classList.toggle('bi-list');
-    mobileNavToggleBtn.classList.toggle('bi-x');
-  }
-  if (mobileNavToggleBtn) {
-    mobileNavToggleBtn.addEventListener('click', mobileNavToogle);
-  }
-
-  /**
-   * Hide mobile nav on same-page/hash links
-   */
-  document.querySelectorAll('#navmenu a').forEach(navmenu => {
-    navmenu.addEventListener('click', () => {
-      if (document.querySelector('.mobile-nav-active')) {
-        mobileNavToogle();
-      }
-    });
-
-  });
-
-  /**
-   * Toggle mobile nav dropdowns
-   */
-  document.querySelectorAll('.navmenu .toggle-dropdown').forEach(navmenu => {
-    navmenu.addEventListener('click', function(e) {
-      e.preventDefault();
-      this.parentNode.classList.toggle('active');
-      this.parentNode.nextElementSibling.classList.toggle('dropdown-active');
-      e.stopImmediatePropagation();
-    });
-  });
-
-  /**
-   * Preloader
-   */
-  const preloader = document.querySelector('#preloader');
-  if (preloader) {
-    window.addEventListener('load', () => {
-      preloader.remove();
-    });
-  }
-
-  /**
-   * Scroll top button
-   */
-  let scrollTop = document.querySelector('.scroll-top');
-
-  function toggleScrollTop() {
-    if (scrollTop) {
-      window.scrollY > 100 ? scrollTop.classList.add('active') : scrollTop.classList.remove('active');
-    }
-  }
-  scrollTop.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  });
-
-  window.addEventListener('load', toggleScrollTop);
-  document.addEventListener('scroll', toggleScrollTop);
-
-  /**
-   * Animation on scroll function and init
-   */
-  function aosInit() {
-    AOS.init({
-      duration: 600,
-      easing: 'ease-in-out',
-      once: true,
-      mirror: false
-    });
-  }
-  window.addEventListener('load', aosInit);
-
-  /**
-   * Initiate Pure Counter
-   */
-  new PureCounter();
-
-  /**
-   * Init isotope layout and filters
-   */
-  document.querySelectorAll('.isotope-layout').forEach(function(isotopeItem) {
-    let layout = isotopeItem.getAttribute('data-layout') ?? 'masonry';
-    let filter = isotopeItem.getAttribute('data-default-filter') ?? '*';
-    let sort = isotopeItem.getAttribute('data-sort') ?? 'original-order';
-
-    let initIsotope;
-    imagesLoaded(isotopeItem.querySelector('.isotope-container'), function() {
-      initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
-        itemSelector: '.isotope-item',
-        layoutMode: layout,
-        filter: filter,
-        sortBy: sort
-      });
-    });
-
-    isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
-      filters.addEventListener('click', function() {
-        isotopeItem.querySelector('.isotope-filters .filter-active').classList.remove('filter-active');
-        this.classList.add('filter-active');
-        initIsotope.arrange({
-          filter: this.getAttribute('data-filter')
-        });
-        if (typeof aosInit === 'function') {
-          aosInit();
+    function toggleScrolled() {
+        const selectBody = document.querySelector("body");
+        const selectHeader = document.querySelector("#header");
+        if (!selectHeader || !selectBody) return;
+        if (
+            !selectHeader.classList.contains("scroll-up-sticky") &&
+            !selectHeader.classList.contains("sticky-top") &&
+            !selectHeader.classList.contains("fixed-top")
+        ) {
+            return;
         }
-      }, false);
-    });
+        window.scrollY > 100
+            ? selectBody.classList.add("scrolled")
+            : selectBody.classList.remove("scrolled");
+    }
 
-  });
+    function toggleScrollTop() {
+        const scrollTop = document.querySelector(".scroll-top");
+        if (!scrollTop) return;
+        window.scrollY > 100
+            ? scrollTop.classList.add("active")
+            : scrollTop.classList.remove("active");
+    }
 
-  /**
-   * Init swiper sliders
-   */
-  function initSwiper() {
-    document.querySelectorAll(".init-swiper").forEach(function(swiperElement) {
-      let config = JSON.parse(
-        swiperElement.querySelector(".swiper-config").innerHTML.trim()
-      );
+    function closeMobileNav() {
+        const body = document.querySelector("body");
+        const mobileNavToggleBtn = document.querySelector(".mobile-nav-toggle");
+        if (body) {
+            body.classList.remove("mobile-nav-active");
+        }
+        if (mobileNavToggleBtn) {
+            mobileNavToggleBtn.classList.add("bi-list");
+            mobileNavToggleBtn.classList.remove("bi-x");
+        }
+    }
 
-      if (swiperElement.classList.contains("swiper-tab")) {
-        initSwiperWithCustomPagination(swiperElement, config);
-      } else {
-        new Swiper(swiperElement, config);
-      }
-    });
-  }
+    function bindNavigationEvents() {
+        const mobileNavToggleBtn = document.querySelector(".mobile-nav-toggle");
 
-  window.addEventListener("load", initSwiper);
+        function toggleMobileNav() {
+            document
+                .querySelector("body")
+                ?.classList.toggle("mobile-nav-active");
+            mobileNavToggleBtn?.classList.toggle("bi-list");
+            mobileNavToggleBtn?.classList.toggle("bi-x");
+        }
 
-  /**
-   * Initiate glightbox
-   */
-  const glightbox = GLightbox({
-    selector: '.glightbox'
-  });
+        if (mobileNavToggleBtn && !mobileNavToggleBtn.dataset.bound) {
+            mobileNavToggleBtn.dataset.bound = "true";
+            mobileNavToggleBtn.addEventListener("click", toggleMobileNav);
+        }
 
+        document.querySelectorAll("#navmenu a").forEach((navmenu) => {
+            if (navmenu.dataset.bound) return;
+            navmenu.dataset.bound = "true";
+            navmenu.addEventListener("click", () => {
+                if (document.querySelector(".mobile-nav-active")) {
+                    closeMobileNav();
+                }
+            });
+        });
+
+        document
+            .querySelectorAll(".navmenu .toggle-dropdown")
+            .forEach((toggle) => {
+                if (toggle.dataset.bound) return;
+                toggle.dataset.bound = "true";
+                toggle.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    this.parentNode.classList.toggle("active");
+                    this.parentNode.nextElementSibling?.classList.toggle(
+                        "dropdown-active",
+                    );
+                    e.stopImmediatePropagation();
+                });
+            });
+
+        const scrollTop = document.querySelector(".scroll-top");
+        if (scrollTop && !scrollTop.dataset.bound) {
+            scrollTop.dataset.bound = "true";
+            scrollTop.addEventListener("click", (e) => {
+                e.preventDefault();
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth",
+                });
+            });
+        }
+    }
+
+    function initAOS() {
+        if (typeof AOS === "undefined") return;
+        AOS.init({
+            duration: 600,
+            easing: "ease-in-out",
+            once: true,
+            mirror: false,
+        });
+        if (typeof AOS.refreshHard === "function") {
+            AOS.refreshHard();
+        }
+    }
+
+    function initIsotope() {
+        isotopeInstances.forEach((instance) => {
+            try {
+                instance.destroy();
+            } catch (_) {}
+        });
+        isotopeInstances = [];
+
+        if (
+            typeof Isotope === "undefined" ||
+            typeof imagesLoaded === "undefined"
+        )
+            return;
+
+        document
+            .querySelectorAll(".isotope-layout")
+            .forEach(function (isotopeItem) {
+                const container =
+                    isotopeItem.querySelector(".isotope-container");
+                if (!container) return;
+
+                const layout =
+                    isotopeItem.getAttribute("data-layout") ?? "masonry";
+                const filter =
+                    isotopeItem.getAttribute("data-default-filter") ?? "*";
+                const sort =
+                    isotopeItem.getAttribute("data-sort") ?? "original-order";
+
+                let initIsotope = null;
+                imagesLoaded(container, function () {
+                    initIsotope = new Isotope(container, {
+                        itemSelector: ".isotope-item",
+                        layoutMode: layout,
+                        filter: filter,
+                        sortBy: sort,
+                    });
+                    isotopeInstances.push(initIsotope);
+                });
+
+                isotopeItem
+                    .querySelectorAll(".isotope-filters li")
+                    .forEach(function (filterBtn) {
+                        if (filterBtn.dataset.bound) return;
+                        filterBtn.dataset.bound = "true";
+                        filterBtn.addEventListener("click", function () {
+                            isotopeItem
+                                .querySelector(
+                                    ".isotope-filters .filter-active",
+                                )
+                                ?.classList.remove("filter-active");
+                            this.classList.add("filter-active");
+                            if (initIsotope) {
+                                initIsotope.arrange({
+                                    filter: this.getAttribute("data-filter"),
+                                });
+                            }
+                            initAOS();
+                        });
+                    });
+            });
+    }
+
+    function initSwiper() {
+        if (typeof Swiper === "undefined") return;
+        document
+            .querySelectorAll(".init-swiper")
+            .forEach(function (swiperElement) {
+                if (swiperElement.swiper) return;
+                const configEl = swiperElement.querySelector(".swiper-config");
+                if (!configEl) return;
+
+                const config = JSON.parse(configEl.innerHTML.trim());
+                if (
+                    swiperElement.classList.contains("swiper-tab") &&
+                    typeof initSwiperWithCustomPagination === "function"
+                ) {
+                    initSwiperWithCustomPagination(swiperElement, config);
+                } else {
+                    new Swiper(swiperElement, config);
+                }
+            });
+    }
+
+    function initGLightbox() {
+        if (
+            glightboxInstance &&
+            typeof glightboxInstance.destroy === "function"
+        ) {
+            try {
+                glightboxInstance.destroy();
+            } catch (_) {}
+            glightboxInstance = null;
+        }
+
+        if (typeof GLightbox === "undefined") return;
+        if (!document.querySelector(".glightbox")) return;
+
+        glightboxInstance = GLightbox({
+            selector: ".glightbox",
+        });
+    }
+
+    function initPageFeatures() {
+        const preloader = document.querySelector("#preloader");
+        if (preloader) {
+            preloader.remove();
+        }
+
+        toggleScrolled();
+        toggleScrollTop();
+        bindNavigationEvents();
+        initAOS();
+
+        if (
+            typeof PureCounter !== "undefined" &&
+            document.querySelector(".purecounter")
+        ) {
+            new PureCounter();
+        }
+
+        initIsotope();
+        initSwiper();
+        initGLightbox();
+    }
+
+    if (!window.__man2ScrollBound) {
+        window.__man2ScrollBound = true;
+        document.addEventListener("scroll", toggleScrolled, { passive: true });
+        document.addEventListener("scroll", toggleScrollTop, { passive: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", initPageFeatures);
+    document.addEventListener("livewire:navigating", closeMobileNav);
+    document.addEventListener("livewire:navigated", initPageFeatures);
 })();

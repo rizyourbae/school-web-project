@@ -2,8 +2,9 @@
     <!-- Hero Section -->
     <section id="hero" class="hero section dark-background">
         <div class="hero-container">
-            <video autoplay="" muted="" loop="" playsinline="" class="video-background">
-                <source src="assets/img/education/man-2-smd.mp4" type="video/mp4">
+            <video autoplay muted loop playsinline preload="metadata"
+                poster="{{ asset('assets/img/education/lapangan.webp') }}" class="video-background">
+                <source src="{{ asset('assets/img/education/man-2-smd.mp4') }}" type="video/mp4">
             </video>
             <div class="overlay"></div>
             <div class="container">
@@ -137,8 +138,8 @@
                 <div class="col-xl-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ 100 + $loop->index * 100 }}">
                     <article>
                         <div class="post-img">
-                            <img src="{{ $news->image ? asset('storage/' . $news->image) : asset('assets/img/blog/default.webp') }}"
-                                alt="{{ $news->title }}" class="img-fluid">
+                            <img src="{{ $news->image ? asset('storage/' . $news->image) : asset('assets/img/blog/blog-post-1.webp') }}"
+                                alt="{{ $news->title }}" class="img-fluid" loading="lazy">
                         </div>
                         <p class="post-category">{{ $news->category }}</p>
                         <h2 class="title">
@@ -193,8 +194,8 @@
                             <div class="row g-0">
                                 <div class="col-md-4">
                                     <div class="program-image-wrapper">
-                                        <img src="{{ $program->image ? asset('storage/' . $program->image) : 'https://via.placeholder.com/400x250?text=Program+Image' }}"
-                                            class="img-fluid" alt="{{ $program->name }}">
+                                        <img src="{{ $program->image ? asset('storage/' . $program->image) : asset('assets/img/education/education-1.webp') }}"
+                                            class="img-fluid" alt="{{ $program->name }}" loading="lazy">
                                     </div>
                                 </div>
                                 <div class="col-md-8">
@@ -273,7 +274,8 @@
                 </div>
                 @empty
                 <div class="col-12">
-                    <p class="text-center">Belum ada kegiatan pada bulan ini.</p>
+                    <x-empty-state icon="bi-calendar-x" title="Belum ada kegiatan pada bulan ini"
+                        message="Silakan pilih bulan lain atau lihat seluruh daftar kegiatan madrasah." />
                 </div>
                 @endforelse
             </div>

@@ -1,19 +1,11 @@
 <main class="main">
-    <!-- Page Title -->
-    <div class="page-title dark-background"
-        style="background-image: url({{ asset('assets') }}/img/education/lapangan.webp);">
-        <div class="container position-relative">
-            <h1>Detail Berita</h1>
-            <nav class="breadcrumbs">
-                <ol>
-                    <li>
-                        <a wire:navigate href="{{ route('berita') }}">Berita</a>
-                    </li>
-                    <li class="current">Detail Berita</li>
-                </ol>
-            </nav>
-        </div>
-    </div><!-- End Page Title -->
+    <x-page-header
+        title="Detail Berita"
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('home')],
+            ['label' => 'Berita', 'url' => route('berita')],
+            ['label' => 'Detail Berita'],
+        ]" />
 
     <!-- Blog Details Section -->
     <section id="blog-details" class="blog-details section">
@@ -22,7 +14,7 @@
             <article class="article">
                 <div class="article-header">
                     <div class="meta-categories" data-aos="fade-up">
-                        <a href="#" class="category {{ Str::slug($news->category) }}">{{ $news->category }}</a>
+                        <a wire:navigate href="{{ route('berita') }}" class="category {{ Str::slug($news->category) }}">{{ $news->category }}</a>
                     </div>
 
                     <h1 class="title" data-aos="fade-up" data-aos-delay="100">{{ $news->title }}</h1>
@@ -30,7 +22,7 @@
                     <div class="article-meta" data-aos="fade-up" data-aos-delay="200">
                         <div class="author">
                             <div class="author-info">
-                                <h4>Penulis: {{ $news->author }}</h4>
+                                <h4>Penulis: {{ $news->author ?? 'Admin' }}</h4>
                             </div>
                         </div>
                         <div class="post-info">
@@ -47,7 +39,7 @@
                 </div>
 
                 <div class="article-featured-image" data-aos="zoom-in">
-                    <img src="{{ $news->image ? asset('storage/' . $news->image) : asset('assets/img/blog/blog-hero-1.webp') }}"
+                    <img src="{{ $news->image ? asset('storage/' . $news->image) : asset('assets/img/blog/blog-post-1.webp') }}"
                         alt="{{ $news->title }}" class="img-fluid">
                 </div>
 
@@ -55,25 +47,27 @@
                     <div class="article-content">
                         <div class="content-section" id="introduction" data-aos="fade-up">
                             @php
-                                preg_match_all('/<p\b[^>]*>(.*?)<\/p>/is', $news->content, $matches);
+                            preg_match_all('#<p\b[^>]*>(.*?)</p>#is', (string) $news->content, $matches);
                                 $paragraphs = $matches[1] ?? [];
-                            @endphp
+                                @endphp
 
-                            @if (count($paragraphs))
+                                @if (count($paragraphs))
                                 <p class="lead">{!! $paragraphs[0] !!}</p>
                                 @foreach (array_slice($paragraphs, 1) as $p)
-                                    <p style="text-align:justify">{!! $p !!}</p>
+                                <p style="text-align:justify">{!! $p !!}</p>
                                 @endforeach
-                            @else
+                                @else
                                 <div style="text-align:justify">{!! $news->content !!}</div>
-                            @endif
+                                @endif
 
                         </div>
                     </div>
                 </div>
 
                 <div class="article-footer" data-aos="fade-up">
-                    {{-- Kosong, bisa diisi "share", "tags", dsb --}}
+                    <a wire:navigate href="{{ route('berita') }}" class="btn btn-outline-success">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Berita
+                    </a>
                 </div>
             </article>
 
