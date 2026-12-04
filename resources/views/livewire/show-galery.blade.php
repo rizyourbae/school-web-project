@@ -84,7 +84,7 @@
                 @endforelse
             </div>
             <div class="mt-4">
-                {!! $galleries->links('vendor.pagination.gallery-pagination') !!}
+                {!! $galleries->links('vendor.pagination.livewire-pagination') !!}
             </div>
 
         </div>

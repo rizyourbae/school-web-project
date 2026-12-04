@@ -148,7 +148,7 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                     </div>
                 </div>
 
-                <div class="col-lg-2 col-md-3 footer-links">
+                <div class="col-lg-2 col-md-3 col-6 footer-links">
                     <h4>Akses Cepat</h4>
                     <ul>
                         <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
@@ -159,7 +159,7 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                     </ul>
                 </div>
 
-                <div class="col-lg-2 col-md-3 footer-links">
+                <div class="col-lg-2 col-md-3 col-6 footer-links">
                     <h4>Layanan Madrasah</h4>
                     <ul>
                         <li><a href="https://ptsp.man2samarinda.sch.id/" target="_blank" rel="noopener noreferrer">PTSP</a></li>
@@ -167,6 +167,16 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                         <li><a href="https://sialum.man2samarinda.com/" target="_blank" rel="noopener noreferrer">Alumni</a></li>
                         <li><a href="https://siswa.man2samarinda.com/" target="_blank" rel="noopener noreferrer">Siswa</a></li>
                         <li><a href="https://rdm.man2samarinda.com/" target="_blank" rel="noopener noreferrer">RDM</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6 footer-links">
+                    <h4>Informasi Publik</h4>
+                    <ul>
+                        <li><a wire:navigate href="{{ route('fasilitas') }}">Fasilitas Madrasah</a></li>
+                        <li><a wire:navigate href="{{ route('galeri') }}">Galeri Kegiatan</a></li>
+                        <li><a wire:navigate href="{{ route('informasi') }}">Kalender &amp; Agenda</a></li>
+                        <li><a href="https://maps.google.com/?q={{ urlencode('Madrasah Aliyah Negeri 2 Samarinda') }}" target="_blank" rel="noopener noreferrer">Peta Lokasi (Google Maps)</a></li>
                     </ul>
                 </div>
 

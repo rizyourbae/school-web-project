@@ -170,9 +170,9 @@
                 @endforelse
             </div>
 
-            <!-- Pagination 2 Section -->
+            <!-- Pagination Section -->
             <div class="mt-4">
-                {!! $newsGrid->links('vendor.pagination.news-pagination') !!}
+                {!! $newsGrid->links('vendor.pagination.livewire-pagination') !!}
             </div>
         </div>
     </section>

@@ -85,8 +85,8 @@
                 </div>
             </div> <!-- End Campus Gallery -->
 
-            <div class="pagination-wrapper mt-4">
-                {{ $galleryFacilities->links('pagination::bootstrap-5') }}
+            <div class="mt-4">
+                {!! $galleryFacilities->links('vendor.pagination.livewire-pagination') !!}
             </div>
 
         </div>

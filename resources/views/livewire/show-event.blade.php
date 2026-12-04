@@ -62,8 +62,8 @@
                     </div>
 
                     <!-- Pagination -->
-                    <div class="pagination-wrapper mt-4">
-                        {{ $events->links('pagination::bootstrap-5') }}
+                    <div class="mt-4">
+                        {!! $events->links('vendor.pagination.livewire-pagination') !!}
                     </div>
                 </div>
                 <!-- Sidebar -->

@@ -12,15 +12,15 @@
         <div class="container" data-aos="fade-up">
 
             <article class="article">
-                <div class="article-header">
-                    <div class="meta-categories" data-aos="fade-up">
+                <div class="article-header text-center">
+                    <div class="meta-categories justify-content-center mb-3">
                         <a wire:navigate href="{{ route('berita', ['category' => $news->category]) }}"
                             class="category {{ Str::slug($news->category) }}">{{ $news->category }}</a>
                     </div>
 
-                    <h1 class="title" data-aos="fade-up" data-aos-delay="100">{{ $news->title }}</h1>
+                    <h1 class="title">{{ $news->title }}</h1>
 
-                    <div class="article-meta" data-aos="fade-up" data-aos-delay="200">
+                    <div class="article-meta justify-content-center pt-2 border-top">
                         <div class="author">
                             <div class="author-info">
                                 <h4>Penulis: {{ $news->author ?? 'Admin' }}</h4>
@@ -28,43 +28,32 @@
                         </div>
                         <div class="post-info">
                             <span>
-                                <i class="bi bi-calendar4-week"></i>
+                                <i class="bi bi-calendar4-week text-success"></i>
                                 {{ \Carbon\Carbon::parse($news->date)->translatedFormat('d F Y') }}
                             </span>
                             <span>
-                                <i class="bi bi-clock"></i>
+                                <i class="bi bi-clock text-success"></i>
                                 {{ $readingMinutes }} menit baca
                             </span>
                             <span>
-                                <i class="bi bi-tag"></i>
+                                <i class="bi bi-tag text-success"></i>
                                 {{ $news->category }}
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div class="article-featured-image" data-aos="zoom-in">
+                <div class="article-featured-image shadow-sm">
                     <img src="{{ $news->image ? asset('storage/' . $news->image) : asset('assets/img/blog/blog-post-1.webp') }}"
                         alt="{{ $news->title }}" class="img-fluid">
                 </div>
 
                 <div class="article-wrapper">
                     <div class="article-content">
-                        <div class="content-section" id="introduction" data-aos="fade-up">
-                            @php
-                            preg_match_all('#<p\b[^>]*>(.*?)</p>#is', (string) $news->content, $matches);
-                                $paragraphs = $matches[1] ?? [];
-                                @endphp
-
-                                @if (count($paragraphs))
-                                <p class="lead">{!! $paragraphs[0] !!}</p>
-                                @foreach (array_slice($paragraphs, 1) as $p)
-                                <p style="text-align:justify">{!! $p !!}</p>
-                                @endforeach
-                                @else
-                                <div style="text-align:justify">{!! $news->content !!}</div>
-                                @endif
-
+                        <div class="content-section" id="introduction">
+                            <div class="article-prose">
+                                {!! $news->content !!}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -74,7 +63,7 @@
                 $waShareUrl = 'https://api.whatsapp.com/send?text=' . urlencode($news->title . ' - ' . $shareUrl);
                 @endphp
 
-                <div class="article-footer d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top" data-aos="fade-up">
+                <div class="article-footer d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top">
                     <a wire:navigate href="{{ route('berita') }}" class="btn btn-outline-success rounded-pill px-4">
                         <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Berita
                     </a>
@@ -95,7 +84,7 @@
             </article>
 
             @if ($relatedNews->isNotEmpty())
-            <section class="related-news-section mt-5 pt-4 border-top" data-aos="fade-up">
+            <section class="related-news-section mt-5 pt-4 border-top">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3 class="h4 fw-bold mb-0">Berita Lainnya</h3>
                     <a wire:navigate href="{{ route('berita') }}" class="text-success fw-semibold text-decoration-none">

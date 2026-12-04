@@ -217,6 +217,41 @@
         });
     }
 
+    window.sendMessage = function (form) {
+        if (!form) return false;
+        const phone = form.dataset.waPhone || "628115817272";
+        const name = (form.querySelector("#name")?.value || "").trim();
+        const email = (form.querySelector("#email")?.value || "").trim();
+        const subject = (form.querySelector("#subject")?.value || "").trim();
+        const message = (form.querySelector("#message")?.value || "").trim();
+
+        const url =
+            "https://api.whatsapp.com/send?phone=" +
+            encodeURIComponent(phone) +
+            "&text=" +
+            "Halo%20MAN%202%20Samarinda.%0A" +
+            "Saya%3A%20*" +
+            encodeURIComponent(name) +
+            "*%0A" +
+            "Email%3A%20*" +
+            encodeURIComponent(email) +
+            "*%0A" +
+            "Subjek%3A%20*" +
+            encodeURIComponent(subject) +
+            "*%0A%0A" +
+            "*" +
+            encodeURIComponent(message) +
+            "*";
+
+        const feedback = form.querySelector(".wa-feedback");
+        if (feedback) {
+            feedback.classList.remove("d-none");
+        }
+
+        window.open(url, "_blank", "noopener,noreferrer");
+        return false;
+    };
+
     function initPageFeatures() {
         const preloader = document.querySelector("#preloader");
         if (preloader) {

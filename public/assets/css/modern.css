@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------
-# Modern UI/UX Upgrades (Phase 4.2 & 4.3)
+# Modern UI/UX Upgrades (Phase 4.2, 4.3 & Batch 1 Polish)
 --------------------------------------------------------------*/
 :root {
     --background-color: #f6faf8;
@@ -226,7 +226,7 @@
     line-height: 1.4;
 }
 
-/* Phase 4.3: Reusable Filter Pills (Berita & Galeri) */
+/* Reusable Filter Pills (Berita & Galeri) */
 .filter-pill {
     appearance: none;
     border: 1px solid rgba(15, 23, 42, 0.12);
@@ -253,6 +253,29 @@
     box-shadow: 0 4px 12px rgba(8, 145, 94, 0.25);
 }
 
+/* News Grid Cards Contrast & Rounded Polish */
+.news-posts .post-img {
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+}
+
+.news-posts .post-img::after {
+    background: linear-gradient(
+        0deg,
+        rgba(11, 27, 38, 0.9) 0%,
+        rgba(11, 27, 38, 0.45) 48%,
+        rgba(11, 27, 38, 0.05) 100%
+    );
+}
+
+.news-posts .post-category {
+    background-color: rgba(8, 145, 94, 0.9);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
 /* Related News Cards */
 .related-news-card {
     transition:
@@ -269,6 +292,137 @@
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background-color: #e9f0ec;
+}
+
+/* Editorial Prose Typography (Detail Berita & Detail Kegiatan) */
+.article-prose {
+    max-width: 74ch;
+    margin-inline: auto;
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    color: #334155;
+}
+
+.article-prose > *:first-child {
+    margin-top: 0;
+}
+
+.article-prose > *:last-child {
+    margin-bottom: 0;
+}
+
+.article-prose p {
+    margin-bottom: 1.35rem;
+}
+
+.article-prose h2,
+.article-prose h3,
+.article-prose h4 {
+    color: var(--heading-color);
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+}
+
+.article-prose h2 {
+    font-size: 1.6rem;
+}
+
+.article-prose h3 {
+    font-size: 1.3rem;
+}
+
+.article-prose ul,
+.article-prose ol {
+    padding-left: 1.4rem;
+    margin-bottom: 1.35rem;
+}
+
+.article-prose li {
+    margin-bottom: 0.5rem;
+}
+
+.article-prose blockquote {
+    margin: 1.75rem 0;
+    padding: 1.25rem 1.5rem;
+    border-left: 4px solid var(--accent-color);
+    background-color: #f0fdf7;
+    border-radius: 0 12px 12px 0;
+    color: var(--heading-color);
+    font-style: italic;
+}
+
+.article-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 1.5rem 0;
+}
+
+.article-prose a {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.blog-details .article-header {
+    max-width: 74ch;
+    margin-inline: auto;
+    margin-bottom: 2rem;
+}
+
+.blog-details .article-header .title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.25;
+    margin-bottom: 1.25rem;
+}
+
+.blog-details .article-wrapper .article-content .content-section {
+    margin-bottom: 2rem;
+}
+
+.event-prose {
+    max-width: 100%;
+}
+
+/* Event Detail Rundown & Meta Polish */
+.event .event-image img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+}
+
+.event .event-meta .meta-item {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 12px;
+    padding: 14px 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.event .event-meta .meta-item i {
+    color: var(--accent-color);
+    font-size: 1.15rem;
+}
+
+.event .event-content .schedule-table {
+    border: 1px solid var(--card-border-color);
+    border-radius: 14px;
+    background-color: #ffffff;
+    box-shadow: var(--card-shadow);
+}
+
+.event .event-sidebar .sidebar-widget {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
 }
 
 /* Interactive Calendar Day Buttons */
@@ -309,6 +463,202 @@
     background: #ffffff !important;
 }
 
+/* Profil MAN 2 (ShowAbout) Modern Upgrade */
+.history .section-eyebrow,
+.leadership .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background-color: #ecfdf5;
+    border: 1px solid rgba(8, 145, 94, 0.2);
+    color: var(--accent-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.history .about-content .timeline {
+    margin-top: 28px;
+    padding-left: 28px;
+}
+
+.history .about-content .timeline .timeline-item {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+}
+
+.history .about-content .timeline .timeline-item .timeline-dot {
+    left: -37px;
+    top: 22px;
+    width: 16px;
+    height: 16px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 145, 94, 0.25);
+}
+
+.history .timeline-year-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    background-color: #ecfdf5;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.history .about-image img {
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+    object-fit: cover;
+    max-height: 440px;
+}
+
+.history .mission-vision-grid .mission-card,
+.history .mission-vision-grid .vision-card {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    padding: 28px;
+    height: 100%;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.history .mission-vision-grid .mission-card:hover,
+.history .mission-vision-grid .vision-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.history .mission-vision-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ecfdf5;
+    color: var(--accent-color);
+    font-size: 1.35rem;
+    margin-bottom: 14px;
+}
+
+.leadership .leadership-spotlight {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 20px;
+    padding: clamp(24px, 4vw, 44px);
+}
+
+.leadership .leadership-spotlight .about-image {
+    border-radius: 16px;
+    aspect-ratio: 4 / 5;
+    max-height: 440px;
+    margin-inline: auto;
+}
+
+.leadership .leadership-quote {
+    position: relative;
+    padding-left: 18px;
+    border-left: 3px solid var(--accent-color);
+    color: #475569;
+    font-size: 1.02rem;
+    line-height: 1.8;
+}
+
+.leadership .leadership-team .leader-card {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    background-color: #ffffff;
+}
+
+.leadership .leadership-team .leader-card:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.leadership .leadership-team .leader-card .leader-image {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: #e9f0ec;
+}
+
+.leadership .leadership-team .leader-card .leader-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.leadership .leadership-team .leader-card:hover .leader-image img {
+    transform: scale(1.05);
+}
+
+/* Contact Page Modern Upgrade */
+.contact .contact-info-box {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+}
+
+.contact .contact-info-box:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.contact .contact-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.contact .contact-quick-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.contact .contact-form-wrapper {
+    border: 1px solid var(--card-border-color);
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+}
+
+.contact .contact-form-wrapper .form-control {
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    font-size: 0.95rem;
+}
+
+.contact .contact-form-wrapper .form-control:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 0.25rem rgba(8, 145, 94, 0.14);
+}
+
+.contact
+    .contact-form-wrapper
+    .form-group
+    .input-with-icon
+    textarea.form-control {
+    min-height: 160px;
+    height: auto;
+    resize: vertical;
+}
+
 /* Staff Cards Uniformity */
 .faculty--staff .faculty-card .faculty-image {
     aspect-ratio: 4 / 3;
@@ -319,6 +669,21 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top center;
+}
+
+/* Unified Pagination Polish */
+.pagination-2 {
+    padding: 16px 0 0 0;
+}
+
+.pagination-2 ul {
+    gap: 6px;
+}
+
+.pagination-2 ul li a,
+.pagination-2 ul li span {
+    border-radius: 999px;
 }
 
 /* Mobile Responsive Adjustments */
