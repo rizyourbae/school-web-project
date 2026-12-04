@@ -4,8 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\LeaderResource\Pages;
 use App\Models\Leader;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -14,7 +13,6 @@ use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class LeaderResource extends Resource
 {
@@ -54,15 +52,8 @@ class LeaderResource extends Resource
                             ->required()
                             ->maxLength(100)
                             ->columnSpanFull(),
-                        FileUpload::make('foto')
+                        OptimizedImageUpload::make('foto', 'uploads/profil', maxWidth: 800, recommendedRatio: '3:4')
                             ->label('Foto Pimpinan')
-                            ->image()
-                            ->disk('public')
-                            ->directory('uploads/profil')
-                            ->imageEditor()
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 800))
                             ->nullable()
                             ->columnSpanFull(),
                     ]),

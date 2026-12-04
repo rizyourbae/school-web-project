@@ -50,11 +50,7 @@
 
                 <div class="row g-3" wire:loading.class="opacity-50" wire:target="selectCategory">
                     @forelse ($galleries as $gallery)
-                    @php
-                    $patternIndex = ($loop->iteration - 1) % 5;
-                    $colClass = $patternIndex < 3 ? 'col-md-4' : 'col-md-6' ;
-                        @endphp
-                        <div class="{{ $colClass }}" wire:key="gallery-{{ $gallery->id }}">
+                    <div class="{{ (($loop->iteration - 1) % 5) < 3 ? 'col-md-4' : 'col-md-6' }}" wire:key="gallery-{{ $gallery->id }}">
                         <a href="{{ asset('storage/' . $gallery->image) }}" class="gallery-item glightbox"
                             data-gallery="madrasah-gallery"
                             data-title="{{ $gallery->title }}"

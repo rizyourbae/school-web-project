@@ -28,11 +28,10 @@
 
                     <div class="events-list" wire:loading.class="opacity-50" wire:target="selectDate, clearSelectedDate, previousMonth, nextMonth">
                         @forelse ($events as $event)
-                        @php $tanggal = \Carbon\Carbon::parse($event->event_date); @endphp
                         <div class="event-item" wire:key="event-item-{{ $event->id }}">
                             <div class="event-date">
-                                <span class="day">{{ $tanggal->format('d') }}</span>
-                                <span class="month">{{ $tanggal->translatedFormat('M') }}</span>
+                                <span class="day">{{ $event->event_date?->format('d') }}</span>
+                                <span class="month">{{ $event->event_date?->translatedFormat('M') }}</span>
                             </div>
                             <div class="event-content">
                                 <h3>{{ $event->title }}</h3>
@@ -78,9 +77,7 @@
                                         class="btn btn-link p-1 text-dark" aria-label="Bulan sebelumnya">
                                         <i class="bi bi-chevron-left"></i>
                                     </button>
-                                    <h4 class="mb-0">
-                                        {{ \Carbon\Carbon::create($calendarYear, $calendarMonth, 1)->translatedFormat('F Y') }}
-                                    </h4>
+                                    <h4 class="mb-0">{{ $calendarTitle }}</h4>
                                     <button type="button" wire:click="nextMonth"
                                         class="btn btn-link p-1 text-dark" aria-label="Bulan berikutnya">
                                         <i class="bi bi-chevron-right"></i>
@@ -97,43 +94,22 @@
                                         <div>Min</div>
                                     </div>
                                     <div class="days">
-                                        @php
-                                        $carbon = \Carbon\Carbon::create($calendarYear, $calendarMonth, 1);
-                                        $daysInMonth = $carbon->daysInMonth;
-                                        $firstWeekday = $carbon->dayOfWeekIso;
-                                        $cells = [];
-                                        for ($i = 1; $i < $firstWeekday; $i++) {
-                                            $cells[]=null;
-                                            }
-                                            for ($d=1; $d <=$daysInMonth; $d++) {
-                                            $cells[]=$d;
-                                            }
-                                            while (count($cells) % 7 !=0) {
-                                            $cells[]=null;
-                                            }
-                                            @endphp
-                                            @foreach (array_chunk($cells, 7) as $week)
-                                            @foreach ($week as $day)
-                                            @php
-                                            $hasEvent=$day && isset($calendarEvents[$day]);
-                                            $isSelected=$day && $selectedDay===$day;
-                                            @endphp
-                                            <div class="day{{ $hasEvent ? ' has-event' : '' }}{{ $isSelected ? ' is-selected' : '' }}">
-                                            @if ($day)
+                                        @foreach ($calendarCells as $cell)
+                                        <div class="day{{ $cell['hasEvent'] ? ' has-event' : '' }}{{ $cell['isSelected'] ? ' is-selected' : '' }}">
+                                            @if ($cell['day'])
                                             <button type="button"
-                                                wire:click="selectDate({{ $day }})"
+                                                wire:click="selectDate({{ $cell['day'] }})"
                                                 class="calendar-day-btn"
-                                                title="{{ $hasEvent ? $calendarEvents[$day]->count() . ' kegiatan pada tanggal ' . $day : 'Tanggal ' . $day }}">
-                                                <span>{{ $day }}</span>
-                                                @if ($hasEvent)
+                                                title="{{ $cell['hasEvent'] ? $cell['eventCount'] . ' kegiatan pada tanggal ' . $cell['day'] : 'Tanggal ' . $cell['day'] }}">
+                                                <span>{{ $cell['day'] }}</span>
+                                                @if ($cell['hasEvent'])
                                                 <span class="dot"></span>
                                                 @endif
                                             </button>
                                             @endif
+                                        </div>
+                                        @endforeach
                                     </div>
-                                    @endforeach
-                                    @endforeach
-                                </div>
                             </div>
                             <p class="text-muted small mt-2 mb-0 text-center">
                                 Klik tanggal bertanda titik hijau untuk memfilter kegiatan.

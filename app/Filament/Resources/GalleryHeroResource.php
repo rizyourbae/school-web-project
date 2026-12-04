@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\InteractsWithSingletonResource;
 use App\Filament\Resources\GalleryHeroResource\Pages;
 use App\Models\GalleryHero;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -15,10 +15,11 @@ use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class GalleryHeroResource extends Resource
 {
+    use InteractsWithSingletonResource;
+
     protected static ?string $model = GalleryHero::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-group';
@@ -49,15 +50,8 @@ class GalleryHeroResource extends Resource
                             ->label('Deskripsi')
                             ->required()
                             ->rows(3),
-                        FileUpload::make('image')
+                        OptimizedImageUpload::make('image', 'uploads/galeri', maxWidth: 1600, recommendedRatio: '16:9')
                             ->label('Gambar Hero')
-                            ->image()
-                            ->imageEditor()
-                            ->directory('uploads/galeri')
-                            ->disk('public')
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/galeri', maxWidth: 1600))
                             ->nullable(),
                     ]),
             ]);
@@ -80,12 +74,6 @@ class GalleryHeroResource extends Resource
             ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ]);
     }
 

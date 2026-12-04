@@ -3,22 +3,24 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\BerandaResource\Pages;
+use App\Filament\Resources\Concerns\InteractsWithSingletonResource;
 use App\Models\Beranda;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class BerandaResource extends Resource
 {
+    use InteractsWithSingletonResource;
+
     protected static ?string $model = Beranda::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
@@ -43,15 +45,8 @@ class BerandaResource extends Resource
                 Section::make('Hero & Judul Utama')
                     ->columns(2)
                     ->schema([
-                        FileUpload::make('header')
+                        OptimizedImageUpload::make('header', 'documents/gambar', maxWidth: 1600, recommendedRatio: '16:9')
                             ->label('Header Website')
-                            ->disk('public')
-                            ->directory('documents/gambar')
-                            ->image()
-                            ->imageEditor()
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'documents/gambar', maxWidth: 1600))
                             ->nullable()
                             ->columnSpanFull(),
                         TextInput::make('judul_1')
@@ -62,7 +57,7 @@ class BerandaResource extends Resource
                             ->required(),
                     ]),
 
-                Section::make('Poin Keunggulan (Why Choose Us)')
+                Section::make('Poin Keunggulan Madrasah')
                     ->columns(2)
                     ->schema([
                         TextInput::make('keterangan_1')
@@ -95,6 +90,34 @@ class BerandaResource extends Resource
                             ->rows(2)
                             ->required(),
                     ]),
+
+                Section::make('Banner Pengumuman Penting')
+                    ->description('Tampilkan strip pengumuman mendesak (misalnya info SPMB, libur, atau jadwal ujian) di beranda.')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('announcement_active')
+                            ->label('Aktifkan Banner Pengumuman')
+                            ->default(false)
+                            ->columnSpanFull(),
+                        TextInput::make('announcement_title')
+                            ->label('Label / Judul Singkat')
+                            ->placeholder('Contoh: Info SPMB 2026')
+                            ->maxLength(120),
+                        TextInput::make('announcement_label')
+                            ->label('Teks Tombol CTA (Opsional)')
+                            ->placeholder('Contoh: Lihat Panduan')
+                            ->maxLength(80),
+                        TextInput::make('announcement_text')
+                            ->label('Isi Pengumuman')
+                            ->placeholder('Pendaftaran jalur MAN PK dan Reguler dibuka mulai...')
+                            ->maxLength(400)
+                            ->columnSpanFull(),
+                        TextInput::make('announcement_url')
+                            ->label('Tautan Tujuan (Opsional)')
+                            ->placeholder('https://ppdb.man2samarinda.sch.id/ atau /spmb')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -124,11 +147,6 @@ class BerandaResource extends Resource
             ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ]);
     }
 

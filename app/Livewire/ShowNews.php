@@ -28,6 +28,7 @@ class ShowNews extends Component
             now()->addHours(6),
             fn () => News::query()
                 ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category', 'content'])
+                ->published()
                 ->latestPublished()
                 ->take(5)
                 ->get()
@@ -44,6 +45,7 @@ class ShowNews extends Component
             'news.categories',
             now()->addHours(6),
             fn () => News::query()
+                ->published()
                 ->whereNotNull('category')
                 ->where('category', '!=', '')
                 ->distinct()
@@ -84,6 +86,7 @@ class ShowNews extends Component
 
         $query = News::query()
             ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category'])
+            ->published()
             ->latestPublished();
 
         if ($this->category !== '') {

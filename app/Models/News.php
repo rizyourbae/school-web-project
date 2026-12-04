@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\ClearsPublicCache;
+use App\Models\Concerns\HandlesMediaCleanup;
+use App\Models\Concerns\HasPublicationStatus;
 use App\Models\Concerns\HasUniqueSlug;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,10 +14,17 @@ use Illuminate\Database\Eloquent\Model;
 class News extends Model
 {
     use ClearsPublicCache;
+    use HandlesMediaCleanup;
     use HasFactory;
+    use HasPublicationStatus;
     use HasUniqueSlug;
+    use LogsActivity;
 
     protected $table = 'news';
+
+    protected $attributes = [
+        'status' => self::STATUS_PUBLISHED,
+    ];
 
     protected $fillable = [
         'title',
@@ -23,11 +33,14 @@ class News extends Model
         'date',
         'image',
         'category',
+        'status',
+        'published_at',
         'content',
     ];
 
     protected $casts = [
         'date' => 'date',
+        'published_at' => 'datetime',
     ];
 
     protected static function slugFallbackPrefix(): string
@@ -41,6 +54,7 @@ class News extends Model
             'home.recent_news',
             'news.hero',
             'news.categories',
+            'sitemap.xml',
             "news.detail.{$model->getKey()}",
         ];
 

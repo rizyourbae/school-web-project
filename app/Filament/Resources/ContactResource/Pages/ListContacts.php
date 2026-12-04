@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\ContactResource\Pages;
 
 use App\Filament\Resources\ContactResource;
-use Filament\Resources\Pages\ListRecords;
+use App\Filament\Resources\Pages\SingletonListRecords;
 
-class ListContacts extends ListRecords
+class ListContacts extends SingletonListRecords
 {
     protected static string $resource = ContactResource::class;
 
@@ -13,6 +13,6 @@ class ListContacts extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Silahkan kelola data sesuai keinginan';
+        return 'Kelola alamat, nomor WhatsApp, dan jam operasional layanan madrasah.';
     }
 }

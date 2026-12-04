@@ -58,16 +58,13 @@
                 </div>
                 <div class="gallery-grid" wire:loading.class="opacity-50">
                     @forelse ($galleryFacilities as $facility)
-                    @php
-                    $facilityImg = $facility->image ? asset('storage/' . $facility->image) : asset('assets/img/education/campus-1.webp');
-                    @endphp
-                    <a href="{{ $facilityImg }}"
+                    <a href="{{ $facility->image_url }}"
                         wire:key="facility-{{ $facility->id }}"
                         class="gallery-item{{ $loop->first ? ' large' : '' }} glightbox text-decoration-none"
                         data-gallery="facility-gallery"
                         data-title="{{ $facility->name }}"
                         @if ($facility->description) data-description="{{ $facility->description }}" @endif>
-                        <img src="{{ $facilityImg }}"
+                        <img src="{{ $facility->image_url }}"
                             alt="{{ $facility->name }}" class="img-fluid" loading="lazy">
                         <div class="gallery-overlay">
                             <h4>{{ $facility->name }}</h4>

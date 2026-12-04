@@ -83,6 +83,7 @@ class ShowEvent extends Component
             'events.featured',
             now()->addHours(6),
             fn () => Event::query()
+                ->published()
                 ->upcoming()
                 ->orderBy('event_date')
                 ->first()
@@ -96,6 +97,7 @@ class ShowEvent extends Component
 
         $eventsQuery = Event::query()
             ->select(['id', 'title', 'slug', 'event_date', 'event_time', 'location', 'content'])
+            ->published()
             ->latestFirst();
 
         if ($this->selectedDay !== null) {
@@ -107,16 +109,46 @@ class ShowEvent extends Component
 
         $calendarEvents = Event::query()
             ->select(['id', 'title', 'slug', 'event_date'])
+            ->published()
             ->inMonth($year, $month)
             ->get()
             ->groupBy(fn (Event $event) => $event->event_date?->day ?? Carbon::parse((string) $event->event_date)->day);
 
+        $calendarDate = Carbon::create($year, $month, 1);
+
         return view('livewire.show-event', [
             'events' => $events,
-            'calendarEvents' => $calendarEvents,
-            'calendarMonth' => $month,
-            'calendarYear' => $year,
+            'calendarTitle' => $calendarDate->translatedFormat('F Y'),
+            'calendarCells' => $this->buildCalendarCells($calendarDate, $calendarEvents),
             'featuredEvent' => $this->featuredEvent,
         ])->title('Kegiatan - MAN 2 Samarinda');
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, \Illuminate\Support\Collection<int, Event>>  $calendarEvents
+     * @return array<int, array{day: int|null, hasEvent: bool, isSelected: bool, eventCount: int}>
+     */
+    private function buildCalendarCells(Carbon $calendarDate, $calendarEvents): array
+    {
+        $cells = [];
+        for ($i = 1; $i < $calendarDate->dayOfWeekIso; $i++) {
+            $cells[] = ['day' => null, 'hasEvent' => false, 'isSelected' => false, 'eventCount' => 0];
+        }
+
+        for ($day = 1; $day <= $calendarDate->daysInMonth; $day++) {
+            $eventCount = isset($calendarEvents[$day]) ? $calendarEvents[$day]->count() : 0;
+            $cells[] = [
+                'day' => $day,
+                'hasEvent' => $eventCount > 0,
+                'isSelected' => $this->selectedDay === $day,
+                'eventCount' => $eventCount,
+            ];
+        }
+
+        while (count($cells) % 7 !== 0) {
+            $cells[] = ['day' => null, 'hasEvent' => false, 'isSelected' => false, 'eventCount' => 0];
+        }
+
+        return $cells;
     }
 }

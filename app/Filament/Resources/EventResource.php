@@ -4,11 +4,16 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventResource\Pages;
 use App\Models\Event;
-use App\Support\ImageUploadOptimizer;
+use App\Support\Filament\OptimizedImageUpload;
+use App\Support\ShareLinks;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Group;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -19,13 +24,16 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EventResource extends Resource
 {
     protected static ?string $model = Event::class;
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
 
@@ -47,50 +55,103 @@ class EventResource extends Resource
         return (string) static::getModel()::count();
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'location', 'slug'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Event $record */
+        return [
+            'Lokasi' => $record->location ?: '-',
+            'Tanggal' => $record->event_date?->format('d M Y') ?? '-',
+        ];
+    }
+
     public static function form(Form $form): Form
     {
         return $form
+            ->columns(['lg' => 3])
             ->schema([
-                Tabs::make('EventTabs')
-                    ->columnSpanFull()
-                    ->tabs([
-                        Tabs\Tab::make('Data Kegiatan')
-                            ->columns(2)
+                Group::make()
+                    ->columnSpan(['lg' => 2])
+                    ->schema([
+                        Tabs::make('EventTabs')
+                            ->tabs([
+                                Tabs\Tab::make('Konten Kegiatan')
+                                    ->schema([
+                                        TextInput::make('title')
+                                            ->label('Judul Kegiatan')
+                                            ->required()
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, Set $set, Get $get, string $operation): void {
+                                                if ($operation === 'create' || blank($get('slug'))) {
+                                                    $set('slug', Str::slug((string) $state));
+                                                }
+                                            }),
+                                        TextInput::make('slug')
+                                            ->label('Slug URL')
+                                            ->placeholder('otomatis-dari-judul-kegiatan')
+                                            ->helperText('URL unik kegiatan. Otomatis dibuat dari judul jika dikosongkan.')
+                                            ->maxLength(220)
+                                            ->alphaDash()
+                                            ->unique(ignoreRecord: true)
+                                            ->dehydrateStateUsing(fn (?string $state, Get $get): string => Event::generateUniqueSlug(
+                                                filled($state) ? $state : (string) $get('title'),
+                                                $get('id'),
+                                                'kegiatan'
+                                            )),
+                                        RichEditor::make('content')
+                                            ->label('Konten Kegiatan')
+                                            ->fileAttachmentsDisk('public')
+                                            ->fileAttachmentsDirectory('uploads/events/inline')
+                                            ->required()
+                                            ->live(onBlur: true),
+                                    ]),
+                                Tabs\Tab::make('Jadwal & Rundown')
+                                    ->schema([
+                                        TextInput::make('title_schedule')
+                                            ->label('Judul Bagian Jadwal (Opsional)')
+                                            ->placeholder('Contoh: Rundown Acara')
+                                            ->nullable(),
+                                        Repeater::make('schedule')
+                                            ->label('Jadwal Kegiatan (Opsional)')
+                                            ->schema([
+                                                TextInput::make('time')->label('Waktu / Sesi')->nullable(),
+                                                TextInput::make('title_schedule')->label('Judul Agenda')->nullable(),
+                                                Textarea::make('description')->label('Deskripsi')->rows(2)->nullable(),
+                                            ])
+                                            ->columns(1)
+                                            ->minItems(0)
+                                            ->maxItems(10)
+                                            ->nullable(),
+                                    ]),
+                            ]),
+                    ]),
+
+                Group::make()
+                    ->columnSpan(['lg' => 1])
+                    ->schema([
+                        Section::make('Publikasi & Waktu')
                             ->schema([
-                                FileUpload::make('image')
-                                    ->label('Foto Kegiatan')
-                                    ->directory('uploads/events')
-                                    ->image()
-                                    ->imageEditor()
-                                    ->disk('public')
-                                    ->imagePreviewHeight('150')
-                                    ->maxSize(5120)
-                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/events', maxWidth: 1600))
-                                    ->nullable()
-                                    ->columnSpanFull(),
-                                TextInput::make('title')
-                                    ->label('Judul Kegiatan')
+                                Select::make('status')
+                                    ->label('Status Publikasi')
+                                    ->options(Event::statusOptions())
+                                    ->default(Event::STATUS_PUBLISHED)
                                     ->required()
-                                    ->live(onBlur: true)
-                                    ->afterStateUpdated(function (?string $state, Set $set, Get $get, string $operation): void {
-                                        if ($operation === 'create' || blank($get('slug'))) {
-                                            $set('slug', Str::slug((string) $state));
-                                        }
-                                    })
-                                    ->columnSpanFull(),
-                                TextInput::make('slug')
-                                    ->label('Slug URL')
-                                    ->placeholder('otomatis-dari-judul-kegiatan')
-                                    ->helperText('URL unik kegiatan. Otomatis dibuat dari judul jika dikosongkan.')
-                                    ->maxLength(220)
-                                    ->alphaDash()
-                                    ->unique(ignoreRecord: true)
-                                    ->dehydrateStateUsing(fn (?string $state, Get $get): string => Event::generateUniqueSlug(
-                                        filled($state) ? $state : (string) $get('title'),
-                                        $get('id'),
-                                        'kegiatan'
-                                    ))
-                                    ->columnSpanFull(),
+                                    ->native(false),
+                                DateTimePicker::make('published_at')
+                                    ->label('Jadwal Tayang (Opsional)')
+                                    ->helperText('Kosongkan untuk langsung tayang saat status Terbit.')
+                                    ->seconds(false)
+                                    ->nullable(),
                                 DatePicker::make('event_date')
                                     ->label('Tanggal Kegiatan')
                                     ->required(),
@@ -100,30 +161,29 @@ class EventResource extends Resource
                                     ->nullable(),
                                 TextInput::make('location')
                                     ->label('Lokasi')
-                                    ->required()
-                                    ->columnSpanFull(),
-                                RichEditor::make('content')
-                                    ->label('Konten Kegiatan')
-                                    ->required()
-                                    ->columnSpanFull(),
+                                    ->required(),
                             ]),
-                        Tabs\Tab::make('Jadwal Kegiatan')
+
+                        Section::make('Gambar Sampul')
                             ->schema([
-                                TextInput::make('title_schedule')
-                                    ->label('Judul Bagian Jadwal (Opsional)')
-                                    ->placeholder('Contoh: Rundown Acara')
+                                OptimizedImageUpload::make('image', 'uploads/events', maxWidth: 1600, recommendedRatio: '16:9')
+                                    ->label('Foto Kegiatan')
                                     ->nullable(),
-                                Repeater::make('schedule')
-                                    ->label('Jadwal Kegiatan (Opsional)')
-                                    ->schema([
-                                        TextInput::make('time')->label('Waktu / Sesi')->nullable(),
-                                        TextInput::make('title_schedule')->label('Judul Agenda')->nullable(),
-                                        Textarea::make('description')->label('Deskripsi')->rows(2)->nullable(),
-                                    ])
-                                    ->columns(1)
-                                    ->minItems(0)
-                                    ->maxItems(10)
-                                    ->nullable(),
+                            ]),
+
+                        Section::make('Pratinjau Tautan Bagikan')
+                            ->schema([
+                                Placeholder::make('share_preview')
+                                    ->hiddenLabel()
+                                    ->content(fn (Get $get) => ShareLinks::previewHtml(
+                                        title: $get('title'),
+                                        slug: $get('slug'),
+                                        content: $get('content'),
+                                        prefix: 'informasi',
+                                        fallbackTitle: 'Judul Agenda MAN 2 Samarinda',
+                                        fallbackSlug: 'judul-kegiatan',
+                                        fallbackExcerpt: 'Detail jadwal dan lokasi kegiatan madrasah akan tampil di sini.',
+                                    )),
                             ]),
                     ]),
             ]);
@@ -148,6 +208,12 @@ class EventResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->copyable()
                     ->searchable(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => $state === Event::STATUS_PUBLISHED ? 'Terbit' : 'Draft')
+                    ->color(fn (string $state): string => $state === Event::STATUS_PUBLISHED ? 'success' : 'gray')
+                    ->sortable(),
                 TextColumn::make('event_date')
                     ->label('Tanggal')
                     ->date('d M Y')
@@ -159,12 +225,17 @@ class EventResource extends Resource
                     ->limit(25),
             ])
             ->defaultSort('event_date', 'desc')
-            ->filters([])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options(Event::statusOptions()),
+            ])
             ->actions([
                 Tables\Actions\Action::make('view_public')
                     ->label('Lihat')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (Event $record): string => route('informasi.detail', $record), shouldOpenInNewTab: true),
+                    ->url(fn (Event $record): string => route('informasi.detail', $record), shouldOpenInNewTab: true)
+                    ->visible(fn (Event $record): bool => $record->isPublished()),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

@@ -7,15 +7,6 @@
             ['label' => 'Kontak'],
         ]" />
 
-    @php
-    $rawPhone = preg_replace('/\D+/', '', $contact?->no_hp ?? '628115817272');
-    if (str_starts_with($rawPhone, '0')) {
-    $rawPhone = '62' . substr($rawPhone, 1);
-    }
-    $waPhone = $rawPhone ?: '628115817272';
-    $mapsLink = 'https://maps.google.com/?q=' . urlencode('Madrasah Aliyah Negeri 2 Samarinda');
-    @endphp
-
     <!-- Contact Section -->
     <section id="contact" class="contact section">
         <div class="container" data-aos="fade-up" data-aos-delay="100">

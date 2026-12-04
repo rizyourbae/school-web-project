@@ -91,4 +91,12 @@ class PublicRoutesTest extends TestCase
 
         $response->assertRedirect('/admin/login');
     }
+
+    public function test_admin_login_renders_custom_auth_ui_enhancer_view(): void
+    {
+        $this->get('/admin/login')
+            ->assertStatus(200)
+            ->assertSee('CMS WEB MAN 2')
+            ->assertSee('custom-auth-wrapper');
+    }
 }

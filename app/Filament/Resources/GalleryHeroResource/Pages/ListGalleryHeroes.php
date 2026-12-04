@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\GalleryHeroResource\Pages;
 
 use App\Filament\Resources\GalleryHeroResource;
-use Filament\Resources\Pages\ListRecords;
+use App\Filament\Resources\Pages\SingletonListRecords;
 
-class ListGalleryHeroes extends ListRecords
+class ListGalleryHeroes extends SingletonListRecords
 {
     protected static string $resource = GalleryHeroResource::class;
 
@@ -13,6 +13,6 @@ class ListGalleryHeroes extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Silahkan kelola data sesuai keinginan';
+        return 'Kelola banner dan teks pengantar halaman galeri.';
     }
 }

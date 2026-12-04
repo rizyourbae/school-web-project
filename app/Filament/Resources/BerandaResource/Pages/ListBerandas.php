@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\BerandaResource\Pages;
 
 use App\Filament\Resources\BerandaResource;
-use Filament\Resources\Pages\ListRecords;
+use App\Filament\Resources\Pages\SingletonListRecords;
 
-class ListBerandas extends ListRecords
+class ListBerandas extends SingletonListRecords
 {
     protected static string $resource = BerandaResource::class;
 
@@ -13,6 +13,6 @@ class ListBerandas extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Silahkan kelola data beranda sesuai keinginan';
+        return 'Kelola konten utama halaman depan portal madrasah.';
     }
 }

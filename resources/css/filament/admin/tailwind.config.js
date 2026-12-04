@@ -1,12 +1,11 @@
-module.exports = {
+import preset from '../../../../vendor/filament/filament/tailwind.config.preset';
+
+export default {
+    presets: [preset],
     content: [
-        "./vendor/filament/**/*.blade.php",
-        "./vendor/diogogpinto/filament-auth-ui-enhancer/resources/**/*.blade.php",
-        "./resources/views/**/*.blade.php",
-        "./resources/css/filament/admin/**/*.blade.php",
+        './app/Filament/**/*.php',
+        './resources/views/filament/**/*.blade.php',
+        './vendor/filament/**/*.blade.php',
+        './vendor/diogogpinto/filament-auth-ui-enhancer/resources/**/*.blade.php',
     ],
-    theme: {
-        extend: {},
-    },
-    plugins: [],
 };

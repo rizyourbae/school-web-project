@@ -95,6 +95,29 @@
     </section>
     <!-- /Hero Section -->
 
+    @if ($beranda?->announcement_active && filled($beranda?->announcement_text))
+    <section class="py-3 bg-success bg-opacity-10 border-top border-bottom border-success-subtle" aria-label="Pengumuman Penting">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-start align-items-md-center gap-3">
+                    <span class="badge bg-success rounded-pill px-3 py-2 flex-shrink-0">
+                        <i class="bi bi-megaphone-fill me-1"></i>
+                        {{ $beranda->announcement_title ?: 'Pengumuman Penting' }}
+                    </span>
+                    <p class="mb-0 text-dark fw-medium small">{{ $beranda->announcement_text }}</p>
+                </div>
+                @if (filled($beranda->announcement_url))
+                <a href="{{ $beranda->announcement_url }}"
+                    @if (str_starts_with($beranda->announcement_url, 'http')) target="_blank" rel="noopener noreferrer" @else wire:navigate @endif
+                    class="btn btn-success btn-sm rounded-pill px-4 flex-shrink-0">
+                    {{ $beranda->announcement_label ?: 'Selengkapnya' }} <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                @endif
+            </div>
+        </div>
+    </section>
+    @endif
+
     <!-- About Section -->
     <section id="about" class="about section">
 
@@ -287,15 +310,12 @@
 
             <div class="row g-4" wire:loading.class="opacity-50" wire:target="selectedMonth">
                 @forelse ($events as $event)
-                @php
-                $tanggal = \Carbon\Carbon::parse($event->event_date);
-                @endphp
                 <div class="col-lg-6" wire:key="home-event-{{ $event->id }}">
                     <div class="event-card">
                         <div class="event-date">
-                            <span class="month">{{ $tanggal->translatedFormat('M') }}</span>
-                            <span class="day">{{ $tanggal->format('d') }}</span>
-                            <span class="year">{{ $tanggal->format('Y') }}</span>
+                            <span class="month">{{ $event->event_date?->translatedFormat('M') }}</span>
+                            <span class="day">{{ $event->event_date?->format('d') }}</span>
+                            <span class="year">{{ $event->event_date?->format('Y') }}</span>
                         </div>
                         <div class="event-content d-flex flex-column">
                             <h3>{{ $event->title }}</h3>
@@ -334,5 +354,78 @@
     </section>
 
     <!-- /Events Section -->
+
+    <!-- Portal Layanan Digital Section -->
+    <section id="digital-services" class="section light-background">
+        <div class="container" data-aos="fade-up">
+            <div class="section-title">
+                <h2>Portal Layanan Digital</h2>
+                <p>Akses cepat layanan akademik, administrasi, dan informasi resmi MAN 2 Samarinda.</p>
+            </div>
+            <div class="row g-3 g-lg-4">
+                <div class="col-6 col-md-4 col-lg">
+                    <a href="https://ptsp.man2samarinda.sch.id/" target="_blank" rel="noopener noreferrer"
+                        class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark p-3">
+                        <div class="card-body text-center p-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success mb-3" style="width: 48px; height: 48px;">
+                                <i class="bi bi-file-earmark-check fs-4"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">PTSP Online</h3>
+                            <p class="small text-muted mb-0">Layanan surat &amp; administrasi</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg">
+                    <a wire:navigate href="{{ route('spmb') }}"
+                        class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark p-3">
+                        <div class="card-body text-center p-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success mb-3" style="width: 48px; height: 48px;">
+                                <i class="bi bi-mortarboard fs-4"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Info SPMB</h3>
+                            <p class="small text-muted mb-0">Penerimaan peserta didik baru</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg">
+                    <a href="https://siswa.man2samarinda.com/" target="_blank" rel="noopener noreferrer"
+                        class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark p-3">
+                        <div class="card-body text-center p-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success mb-3" style="width: 48px; height: 48px;">
+                                <i class="bi bi-person-badge fs-4"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Si - ADIS</h3>
+                            <p class="small text-muted mb-0">Portal data siswa aktif</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg">
+                    <a href="https://sialum.man2samarinda.com/" target="_blank" rel="noopener noreferrer"
+                        class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark p-3">
+                        <div class="card-body text-center p-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success mb-3" style="width: 48px; height: 48px;">
+                                <i class="bi bi-people fs-4"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Si - ALUM</h3>
+                            <p class="small text-muted mb-0">Jejaring alumni madrasah</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-8 col-lg">
+                    <a wire:navigate href="{{ route('unduhan') }}"
+                        class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark p-3">
+                        <div class="card-body text-center p-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success mb-3" style="width: 48px; height: 48px;">
+                                <i class="bi bi-cloud-arrow-down fs-4"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Pusat Unduhan</h3>
+                            <p class="small text-muted mb-0">Kalender akademik &amp; dokumen</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- /Portal Layanan Digital Section -->
 
 </main>

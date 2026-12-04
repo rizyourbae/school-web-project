@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\ProfileResource\Pages;
 
+use App\Filament\Resources\Pages\SingletonListRecords;
 use App\Filament\Resources\ProfileResource;
-use Filament\Resources\Pages\ListRecords;
 
-class ListProfiles extends ListRecords
+class ListProfiles extends SingletonListRecords
 {
     protected static string $resource = ProfileResource::class;
 
@@ -13,6 +13,6 @@ class ListProfiles extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Silahkan kelola data sesuai keinginan';
+        return 'Kelola profil resmi, visi misi, sambutan kepala madrasah, dan linimasa sejarah.';
     }
 }

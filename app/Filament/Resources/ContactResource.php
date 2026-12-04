@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\InteractsWithSingletonResource;
 use App\Filament\Resources\ContactResource\Pages;
 use App\Models\Contact;
 use Filament\Forms\Components\Section;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class ContactResource extends Resource
 {
+    use InteractsWithSingletonResource;
+
     protected static ?string $model = Contact::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-phone';
@@ -71,11 +74,6 @@ class ContactResource extends Resource
             ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ]);
     }
 

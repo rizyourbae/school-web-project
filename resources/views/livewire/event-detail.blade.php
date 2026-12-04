@@ -68,57 +68,17 @@
                         </div>
                         @endif
 
-                        @php
-                        $shareUrl = route('informasi.detail', $event);
-                        $waShareUrl = 'https://api.whatsapp.com/send?text=' . urlencode($event->title . ' - ' . $shareUrl);
-                        $tgShareUrl = 'https://t.me/share/url?url=' . urlencode($shareUrl) . '&text=' . urlencode($event->title);
-                        $fbShareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' . urlencode($shareUrl);
-                        $xShareUrl = 'https://twitter.com/intent/tweet?text=' . urlencode($event->title) . '&url=' . urlencode($shareUrl);
-                        @endphp
-
                         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top">
-                            <a wire:navigate href="{{ route('informasi') }}" class="btn btn-outline-success rounded-pill px-4">
-                                <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Kegiatan
-                            </a>
-
-                            <div class="d-flex flex-wrap align-items-center gap-2 share-bar">
-                                <span class="text-muted small fw-medium me-1">Bagikan:</span>
-                                <a href="{{ $waShareUrl }}" target="_blank" rel="noopener noreferrer"
-                                    aria-label="Bagikan kegiatan ke WhatsApp"
-                                    class="btn btn-success btn-sm rounded-pill px-3">
-                                    <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                            <div class="d-flex flex-wrap gap-2">
+                                <a wire:navigate href="{{ route('informasi') }}" class="btn btn-outline-success rounded-pill px-4">
+                                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Kegiatan
                                 </a>
-                                <a href="{{ $tgShareUrl }}" target="_blank" rel="noopener noreferrer"
-                                    aria-label="Bagikan kegiatan ke Telegram"
-                                    class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                                    <i class="bi bi-telegram me-1"></i> Telegram
+                                <a href="{{ route('informasi.ics', $event->slug) }}" class="btn btn-success rounded-pill px-4">
+                                    <i class="bi bi-calendar-plus me-1"></i> Simpan ke Kalender (.ics)
                                 </a>
-                                <a href="{{ $fbShareUrl }}" target="_blank" rel="noopener noreferrer"
-                                    aria-label="Bagikan kegiatan ke Facebook"
-                                    title="Bagikan ke Facebook"
-                                    class="btn btn-outline-primary btn-sm rounded-pill px-2">
-                                    <i class="bi bi-facebook"></i>
-                                </a>
-                                <a href="{{ $xShareUrl }}" target="_blank" rel="noopener noreferrer"
-                                    aria-label="Bagikan kegiatan ke X"
-                                    title="Bagikan ke X"
-                                    class="btn btn-outline-dark btn-sm rounded-pill px-2">
-                                    <i class="bi bi-twitter-x"></i>
-                                </a>
-                                <button type="button"
-                                    onclick="window.copyShareLink(this, @js($shareUrl))"
-                                    aria-label="Salin tautan kegiatan"
-                                    class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                                    <i class="bi bi-link-45deg me-1"></i> <span class="copy-label">Salin Link</span>
-                                </button>
-                                <button type="button"
-                                    data-native-share
-                                    onclick="window.nativeShare(@js($event->title), @js($shareUrl))"
-                                    aria-label="Bagikan kegiatan melalui perangkat"
-                                    class="btn btn-outline-success btn-sm rounded-pill px-3 d-none">
-                                    <i class="bi bi-share me-1"></i> Bagikan
-                                </button>
                             </div>
+
+                            <x-share-bar :share-links="$shareLinks" :title="$event->title" subject="kegiatan" />
                         </div>
                     </div>
                 </div>
@@ -129,11 +89,10 @@
                         <div class="sidebar-widget related-events">
                             <h3>Kegiatan Lainnya</h3>
                             @forelse ($latestEvents as $latest)
-                            @php $tgl = \Carbon\Carbon::parse($latest->event_date); @endphp
                             <div class="related-event-item mb-3">
                                 <div class="related-event-date">
-                                    <span class="day">{{ $tgl->format('d') }}</span>
-                                    <span class="month">{{ $tgl->translatedFormat('M') }}</span>
+                                    <span class="day">{{ $latest->event_date?->format('d') }}</span>
+                                    <span class="month">{{ $latest->event_date?->translatedFormat('M') }}</span>
                                 </div>
                                 <div class="related-event-info">
                                     <h4 class="mb-1">

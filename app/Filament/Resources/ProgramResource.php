@@ -4,8 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProgramResource\Pages;
 use App\Models\Program;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,7 +16,6 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProgramResource extends Resource
 {
@@ -67,15 +65,8 @@ class ProgramResource extends Resource
                             ->rows(3)
                             ->nullable()
                             ->columnSpanFull(),
-                        FileUpload::make('image')
+                        OptimizedImageUpload::make('image', 'uploads/program', maxWidth: 1000, recommendedRatio: '16:10')
                             ->label('Gambar Program')
-                            ->image()
-                            ->imageEditor()
-                            ->directory('uploads/program')
-                            ->disk('public')
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/program', maxWidth: 1000))
                             ->nullable()
                             ->columnSpanFull(),
                     ]),
@@ -110,6 +101,7 @@ class ProgramResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('order')
+            ->reorderable('order')
             ->filters([
                 SelectFilter::make('type')
                     ->label('Tipe Program')

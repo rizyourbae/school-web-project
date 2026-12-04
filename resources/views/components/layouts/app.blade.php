@@ -2,31 +2,23 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    @php
-    $metaTitle = $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi';
-    $metaDescription = $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.';
-    $metaCanonical = $canonical ?? url()->current();
-    $metaOgType = $ogType ?? 'website';
-    $metaOgImage = $ogImage ?? asset('assets/img/education/lapangan.webp');
-    $metaOgImageAlt = $ogImageAlt ?? $metaTitle;
-    @endphp
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>{{ $metaTitle }}</title>
-    <meta name="description" content="{{ $metaDescription }}">
+    <title>{{ $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi' }}</title>
+    <meta name="description" content="{{ $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.' }}">
     <meta name="keywords"
         content="MAN 2 Samarinda, Madrasah Aliyah Negeri 2 Samarinda, MANPK Samarinda, Sekolah Islam Samarinda, PPDB MAN 2">
-    <link rel="canonical" href="{{ $metaCanonical }}">
+    <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
 
     <!-- Open Graph / Social Media Preview -->
     <meta property="og:site_name" content="MAN 2 Samarinda">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:title" content="{{ $metaTitle }}">
-    <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:type" content="{{ $metaOgType }}">
-    <meta property="og:url" content="{{ $metaCanonical }}">
-    <meta property="og:image" content="{{ $metaOgImage }}">
-    <meta property="og:image:alt" content="{{ $metaOgImageAlt }}">
+    <meta property="og:title" content="{{ $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi' }}">
+    <meta property="og:description" content="{{ $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.' }}">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+    <meta property="og:image" content="{{ $ogImage ?? asset('assets/img/education/lapangan.webp') }}">
+    <meta property="og:image:alt" content="{{ $ogImageAlt ?? ($title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi') }}">
     @if (! empty($publishedTime))
     <meta property="article:published_time" content="{{ $publishedTime }}">
     @endif
@@ -36,9 +28,9 @@
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $metaTitle }}">
-    <meta name="twitter:description" content="{{ $metaDescription }}">
-    <meta name="twitter:image" content="{{ $metaOgImage }}">
+    <meta name="twitter:title" content="{{ $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi' }}">
+    <meta name="twitter:description" content="{{ $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.' }}">
+    <meta name="twitter:image" content="{{ $ogImage ?? asset('assets/img/education/lapangan.webp') }}">
 
     <!-- Favicons -->
     <link href="{{ asset('assets/img/icon-man2.png') }}" rel="icon">
@@ -65,10 +57,6 @@
     @livewireStyles
 </head>
 
-@php
-$isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
-@endphp
-
 <body>
     <!-- ======= Header ======= -->
     <header id="header" class="header d-flex align-items-center fixed-top">
@@ -85,7 +73,7 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                             class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
                     </li>
                     <li class="dropdown">
-                        <a href="#!" class="{{ $isSelayangPandang ? 'active' : '' }}">
+                        <a href="#!" class="{{ request()->routeIs('tentang', 'staff', 'fasilitas', 'ekstrakurikuler') ? 'active' : '' }}">
                             <span>Selayang Pandang</span>
                             <i class="bi bi-chevron-down toggle-dropdown"></i>
                         </a>
@@ -101,6 +89,10 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                             <li>
                                 <a wire:navigate href="{{ route('fasilitas') }}"
                                     class="{{ request()->routeIs('fasilitas') ? 'active' : '' }}">Fasilitas Madrasah</a>
+                            </li>
+                            <li>
+                                <a wire:navigate href="{{ route('ekstrakurikuler') }}"
+                                    class="{{ request()->routeIs('ekstrakurikuler') ? 'active' : '' }}">Ekstrakurikuler &amp; Prestasi</a>
                             </li>
                         </ul>
                     </li>
@@ -123,6 +115,8 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                             <i class="bi bi-chevron-down toggle-dropdown"></i>
                         </a>
                         <ul>
+                            <li><a wire:navigate href="{{ route('spmb') }}">Info SPMB / PPDB</a></li>
+                            <li><a wire:navigate href="{{ route('unduhan') }}">Pusat Unduhan</a></li>
                             <li><a href="https://ptsp.man2samarinda.sch.id/" target="_blank" rel="noopener noreferrer">PTSP</a></li>
                             <li><a href="https://sialum.man2samarinda.com/" target="_blank" rel="noopener noreferrer">Si - ALUM</a></li>
                             <li><a href="https://siswa.man2samarinda.com/" target="_blank" rel="noopener noreferrer">Si - ADIS</a></li>
@@ -132,6 +126,14 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                     <li>
                         <a wire:navigate href="{{ route('kontak') }}"
                             class="{{ request()->routeIs('kontak') ? 'active' : '' }}">Kontak</a>
+                    </li>
+                    <li>
+                        <a wire:navigate href="{{ route('cari') }}"
+                            class="{{ request()->routeIs('cari') ? 'active' : '' }}"
+                            aria-label="Cari di portal"
+                            title="Cari di portal">
+                            <i class="bi bi-search me-1"></i><span class="d-xl-none">Pencarian</span>
+                        </a>
                     </li>
                 </ul>
                 <i class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Toggle menu navigasi" role="button" tabindex="0"></i>
@@ -199,6 +201,9 @@ $isSelayangPandang = request()->routeIs('tentang', 'staff', 'fasilitas');
                     <h4>Informasi Publik</h4>
                     <ul>
                         <li><a wire:navigate href="{{ route('fasilitas') }}">Fasilitas Madrasah</a></li>
+                        <li><a wire:navigate href="{{ route('ekstrakurikuler') }}">Ekstrakurikuler &amp; Prestasi</a></li>
+                        <li><a wire:navigate href="{{ route('unduhan') }}">Pusat Unduhan</a></li>
+                        <li><a wire:navigate href="{{ route('spmb') }}">Informasi SPMB / PPDB</a></li>
                         <li><a wire:navigate href="{{ route('galeri') }}">Galeri Kegiatan</a></li>
                         <li><a wire:navigate href="{{ route('informasi') }}">Kalender &amp; Agenda</a></li>
                         <li><a href="https://maps.google.com/?q={{ urlencode('Madrasah Aliyah Negeri 2 Samarinda') }}" target="_blank" rel="noopener noreferrer">Peta Lokasi (Google Maps)</a></li>

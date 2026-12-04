@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Concerns\InteractsWithSingletonResource;
 use App\Filament\Resources\ProfileResource\Pages;
+use App\Filament\Resources\ProfileResource\RelationManagers\TimelinesRelationManager;
 use App\Models\Profile;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -14,10 +15,11 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProfileResource extends Resource
 {
+    use InteractsWithSingletonResource;
+
     protected static ?string $model = Profile::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
@@ -41,7 +43,7 @@ class ProfileResource extends Resource
             ->schema([
                 Tabs::make('Profil')
                     ->tabs([
-                        Tabs\Tab::make('Our Story')
+                        Tabs\Tab::make('Tentang Madrasah')
                             ->schema([
                                 TextInput::make('subjudul')
                                     ->label('Subjudul')
@@ -111,15 +113,8 @@ class ProfileResource extends Resource
                                     ->validationMessages([
                                         'required' => 'Wajib diisi',
                                     ]),
-                                FileUpload::make('foto_kepala')
+                                OptimizedImageUpload::make('foto_kepala', 'uploads/profil', maxWidth: 800, recommendedRatio: '3:4')
                                     ->label('Foto Kepala Madrasah')
-                                    ->directory('uploads/profil')
-                                    ->disk('public')
-                                    ->image()
-                                    ->imageEditor()
-                                    ->imagePreviewHeight('150')
-                                    ->maxSize(5120)
-                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 800))
                                     ->openable()
                                     ->downloadable()
                                     ->columnSpanFull()
@@ -130,15 +125,8 @@ class ProfileResource extends Resource
 
                         Tabs\Tab::make('Gambar Profil')
                             ->schema([
-                                FileUpload::make('gambar')
+                                OptimizedImageUpload::make('gambar', 'uploads/profil', maxWidth: 1600, recommendedRatio: '16:10')
                                     ->label('Gambar Utama Profil')
-                                    ->directory('uploads/profil')
-                                    ->disk('public')
-                                    ->image()
-                                    ->imageEditor()
-                                    ->imagePreviewHeight('150')
-                                    ->maxSize(5120)
-                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 1600))
                                     ->openable()
                                     ->downloadable()
                                     ->columnSpanFull()
@@ -165,17 +153,14 @@ class ProfileResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ]);
     }
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            TimelinesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

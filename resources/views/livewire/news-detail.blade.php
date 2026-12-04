@@ -1,4 +1,7 @@
 <main class="main">
+    <div id="reading-progress-bar" aria-hidden="true"
+        style="position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: #08915e; z-index: 9999; transition: width 0.1s linear;"></div>
+
     <x-page-header
         title="Detail Berita"
         :breadcrumbs="[
@@ -58,57 +61,17 @@
                     </div>
                 </div>
 
-                @php
-                $shareUrl = route('berita.detail', $news);
-                $waShareUrl = 'https://api.whatsapp.com/send?text=' . urlencode($news->title . ' - ' . $shareUrl);
-                $tgShareUrl = 'https://t.me/share/url?url=' . urlencode($shareUrl) . '&text=' . urlencode($news->title);
-                $fbShareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' . urlencode($shareUrl);
-                $xShareUrl = 'https://twitter.com/intent/tweet?text=' . urlencode($news->title) . '&url=' . urlencode($shareUrl);
-                @endphp
-
-                <div class="article-footer d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top">
-                    <a wire:navigate href="{{ route('berita') }}" class="btn btn-outline-success rounded-pill px-4">
-                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Berita
-                    </a>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2 share-bar">
-                        <span class="text-muted small fw-medium me-1">Bagikan:</span>
-                        <a href="{{ $waShareUrl }}" target="_blank" rel="noopener noreferrer"
-                            aria-label="Bagikan berita ke WhatsApp"
-                            class="btn btn-success btn-sm rounded-pill px-3">
-                            <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                <div class="article-footer d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top no-print">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a wire:navigate href="{{ route('berita') }}" class="btn btn-outline-success rounded-pill px-4">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Berita
                         </a>
-                        <a href="{{ $tgShareUrl }}" target="_blank" rel="noopener noreferrer"
-                            aria-label="Bagikan berita ke Telegram"
-                            class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                            <i class="bi bi-telegram me-1"></i> Telegram
-                        </a>
-                        <a href="{{ $fbShareUrl }}" target="_blank" rel="noopener noreferrer"
-                            aria-label="Bagikan berita ke Facebook"
-                            title="Bagikan ke Facebook"
-                            class="btn btn-outline-primary btn-sm rounded-pill px-2">
-                            <i class="bi bi-facebook"></i>
-                        </a>
-                        <a href="{{ $xShareUrl }}" target="_blank" rel="noopener noreferrer"
-                            aria-label="Bagikan berita ke X"
-                            title="Bagikan ke X"
-                            class="btn btn-outline-dark btn-sm rounded-pill px-2">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-                        <button type="button"
-                            onclick="window.copyShareLink(this, @js($shareUrl))"
-                            aria-label="Salin tautan berita"
-                            class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                            <i class="bi bi-link-45deg me-1"></i> <span class="copy-label">Salin Link</span>
-                        </button>
-                        <button type="button"
-                            data-native-share
-                            onclick="window.nativeShare(@js($news->title), @js($shareUrl))"
-                            aria-label="Bagikan berita melalui perangkat"
-                            class="btn btn-outline-success btn-sm rounded-pill px-3 d-none">
-                            <i class="bi bi-share me-1"></i> Bagikan
+                        <button type="button" onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-3">
+                            <i class="bi bi-printer me-1"></i> Cetak Artikel
                         </button>
                     </div>
+
+                    <x-share-bar :share-links="$shareLinks" :title="$news->title" subject="berita" />
                 </div>
             </article>
 
@@ -152,4 +115,33 @@
 
         </div>
     </section><!-- /Blog Details Section -->
+
+    <style>
+        @media print {
+            header, footer, .page-title, .no-print, .related-news-section, #reading-progress-bar {
+                display: none !important;
+            }
+            .main, .blog-details {
+                padding-top: 0 !important;
+            }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const bar = document.getElementById('reading-progress-bar');
+            const article = document.querySelector('#blog-details .article');
+            if (!bar || !article) return;
+
+            const updateProgress = () => {
+                const rect = article.getBoundingClientRect();
+                const total = Math.max(1, article.offsetHeight - window.innerHeight * 0.5);
+                const scrolled = Math.min(total, Math.max(0, -rect.top));
+                bar.style.width = ((scrolled / total) * 100).toFixed(1) + '%';
+            };
+
+            window.addEventListener('scroll', updateProgress, { passive: true });
+            updateProgress();
+        })();
+    </script>
 </main>

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Event;
+use App\Support\ShareLinks;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -28,7 +29,7 @@ class EventDetail extends Component
         return Cache::remember(
             "event.detail.slug.{$this->slug}",
             now()->addHours(6),
-            fn () => Event::query()->where('slug', $this->slug)->firstOrFail()
+            fn () => Event::query()->published()->where('slug', $this->slug)->firstOrFail()
         );
     }
 
@@ -37,6 +38,7 @@ class EventDetail extends Component
     {
         return Event::query()
             ->select(['id', 'title', 'slug', 'event_date', 'location'])
+            ->published()
             ->where('id', '!=', $this->event->id)
             ->latestFirst()
             ->limit(3)
@@ -55,9 +57,12 @@ class EventDetail extends Component
             ? asset('storage/'.$event->image)
             : asset('assets/img/education/events-1.webp');
 
+        $canonicalUrl = route('informasi.detail', $event);
+
         return view('livewire.event-detail', [
             'event' => $event,
             'latestEvents' => $this->latestEvents,
+            'shareLinks' => ShareLinks::for($canonicalUrl, $event->title),
         ])
             ->title($event->title.' - MAN 2 Samarinda')
             ->layoutData([
@@ -65,7 +70,7 @@ class EventDetail extends Component
                 'ogType' => 'article',
                 'ogImage' => $ogImage,
                 'ogImageAlt' => $event->title,
-                'canonical' => route('informasi.detail', $event),
+                'canonical' => $canonicalUrl,
                 'publishedTime' => $event->event_date?->toIso8601String(),
                 'articleSection' => 'Kegiatan Madrasah',
             ]);

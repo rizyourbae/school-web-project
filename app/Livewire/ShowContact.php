@@ -21,8 +21,12 @@ class ShowContact extends Component
 
     public function render()
     {
+        $contact = $this->contact;
+
         return view('livewire.show-contact', [
-            'contact' => $this->contact,
+            'contact' => $contact,
+            'waPhone' => $contact?->whatsapp_phone ?? '628115817272',
+            'mapsLink' => 'https://maps.google.com/?q='.urlencode('Madrasah Aliyah Negeri 2 Samarinda'),
         ])->title('Kontak - MAN 2 Samarinda');
     }
 }

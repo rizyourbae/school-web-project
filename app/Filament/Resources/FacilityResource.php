@@ -4,8 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\FacilityResource\Pages;
 use App\Models\Facility;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,11 +16,13 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Illuminate\Database\Eloquent\Model;
 
 class FacilityResource extends Resource
 {
     protected static ?string $model = Facility::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
 
@@ -36,6 +37,25 @@ class FacilityResource extends Resource
     public static function getPluralLabel(): string
     {
         return 'Fasilitas Madrasah';
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'category', 'description'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Facility $record */
+        return [
+            'Kategori' => $record->category ?: '-',
+        ];
     }
 
     public static function form(Form $form): Form
@@ -71,15 +91,8 @@ class FacilityResource extends Resource
                             ->nullable()
                             ->rows(3)
                             ->columnSpanFull(),
-                        FileUpload::make('image')
+                        OptimizedImageUpload::make('image', 'uploads/fasilitas', maxWidth: 1600, recommendedRatio: '16:10')
                             ->label('Foto')
-                            ->image()
-                            ->imageEditor()
-                            ->directory('uploads/fasilitas')
-                            ->disk('public')
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/fasilitas', maxWidth: 1600))
                             ->nullable()
                             ->columnSpanFull(),
                     ]),

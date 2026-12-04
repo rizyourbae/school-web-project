@@ -47,6 +47,7 @@ class ShowHome extends Component
             now()->addHours(6),
             fn () => News::query()
                 ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category'])
+                ->published()
                 ->latestPublished()
                 ->take(3)
                 ->get()
@@ -82,6 +83,7 @@ class ShowHome extends Component
             'home.available_months',
             now()->addHours(6),
             fn () => Event::query()
+                ->published()
                 ->whereNotNull('event_date')
                 ->pluck('event_date')
                 ->map(fn ($date) => Carbon::parse($date)->month)
@@ -112,6 +114,7 @@ class ShowHome extends Component
             function () use ($month) {
                 $query = Event::query()
                     ->select(['id', 'title', 'slug', 'event_date', 'event_time', 'location', 'content'])
+                    ->published()
                     ->latestFirst();
 
                 if ($month !== 'all') {

@@ -4,8 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\GalleryResource\Pages;
 use App\Models\Gallery;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,11 +16,13 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Illuminate\Database\Eloquent\Model;
 
 class GalleryResource extends Resource
 {
     protected static ?string $model = Gallery::class;
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
 
@@ -36,6 +37,25 @@ class GalleryResource extends Resource
     public static function getPluralLabel(): string
     {
         return 'Galeri Foto';
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'category', 'description'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Gallery $record */
+        return [
+            'Kategori' => $record->category ?: '-',
+        ];
     }
 
     public static function form(Form $form): Form
@@ -58,15 +78,8 @@ class GalleryResource extends Resource
                                 'Lainnya' => 'Lainnya',
                             ])
                             ->nullable(),
-                        FileUpload::make('image')
+                        OptimizedImageUpload::make('image', 'uploads/galeri', maxWidth: 1600, recommendedRatio: '4:3')
                             ->label('Foto')
-                            ->image()
-                            ->imageEditor()
-                            ->directory('uploads/galeri')
-                            ->disk('public')
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/galeri', maxWidth: 1600))
                             ->required()
                             ->columnSpanFull(),
                         Textarea::make('description')

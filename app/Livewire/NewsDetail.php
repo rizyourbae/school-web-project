@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\News;
+use App\Support\ShareLinks;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class NewsDetail extends Component
         return Cache::remember(
             "news.detail.slug.{$this->slug}",
             now()->addHours(6),
-            fn () => News::query()->where('slug', $this->slug)->firstOrFail()
+            fn () => News::query()->published()->where('slug', $this->slug)->firstOrFail()
         );
     }
 
@@ -36,6 +37,7 @@ class NewsDetail extends Component
     {
         return News::query()
             ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category'])
+            ->published()
             ->where('id', '!=', $this->news->id)
             ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$this->news->category])
             ->latestPublished()
@@ -59,10 +61,13 @@ class NewsDetail extends Component
             ? asset('storage/'.$news->image)
             : asset('assets/img/blog/blog-post-1.webp');
 
+        $canonicalUrl = route('berita.detail', $news);
+
         return view('livewire.news-detail', [
             'news' => $news,
             'relatedNews' => $this->relatedNews,
             'readingMinutes' => $this->readingMinutes,
+            'shareLinks' => ShareLinks::for($canonicalUrl, $news->title),
         ])
             ->title($news->title.' - MAN 2 Samarinda')
             ->layoutData([
@@ -70,7 +75,7 @@ class NewsDetail extends Component
                 'ogType' => 'article',
                 'ogImage' => $ogImage,
                 'ogImageAlt' => $news->title,
-                'canonical' => route('berita.detail', $news),
+                'canonical' => $canonicalUrl,
                 'publishedTime' => $news->date?->toIso8601String(),
                 'articleSection' => $news->category,
             ]);

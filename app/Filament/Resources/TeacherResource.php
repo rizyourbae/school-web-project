@@ -4,8 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\TeacherResource\Pages;
 use App\Models\Teacher;
-use App\Support\ImageUploadOptimizer;
-use Filament\Forms\Components\FileUpload;
+use App\Support\Filament\OptimizedImageUpload;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -16,11 +15,13 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Illuminate\Database\Eloquent\Model;
 
 class TeacherResource extends Resource
 {
     protected static ?string $model = Teacher::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
 
@@ -40,6 +41,26 @@ class TeacherResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         return (string) static::getModel()::count();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'position', 'subject', 'category'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Teacher $record */
+        return [
+            'Jabatan' => $record->position ?: '-',
+            'Kategori' => $record->category ?: '-',
+        ];
     }
 
     public static function form(Form $form): Form
@@ -73,15 +94,8 @@ class TeacherResource extends Resource
                             ->label('Mapel')
                             ->nullable()
                             ->placeholder('Mapel Yang Diampu (Kosongkan Untuk Staf)'),
-                        FileUpload::make('photo')
+                        OptimizedImageUpload::make('photo', 'uploads/guru_staf', maxWidth: 800, recommendedRatio: '3:4')
                             ->label('Foto')
-                            ->image()
-                            ->directory('uploads/guru_staf')
-                            ->disk('public')
-                            ->imageEditor()
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/guru_staf', maxWidth: 800))
                             ->nullable()
                             ->columnSpanFull(),
                     ]),

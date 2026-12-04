@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\ClearsPublicCache;
+use App\Models\Concerns\HandlesMediaCleanup;
+use App\Models\Concerns\HasPublicationStatus;
 use App\Models\Concerns\HasUniqueSlug;
+use App\Models\Concerns\LogsActivity;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,8 +15,15 @@ use Illuminate\Database\Eloquent\Model;
 class Event extends Model
 {
     use ClearsPublicCache;
+    use HandlesMediaCleanup;
     use HasFactory;
+    use HasPublicationStatus;
     use HasUniqueSlug;
+    use LogsActivity;
+
+    protected $attributes = [
+        'status' => self::STATUS_PUBLISHED,
+    ];
 
     protected $fillable = [
         'title',
@@ -22,6 +32,8 @@ class Event extends Model
         'event_date',
         'event_time',
         'location',
+        'status',
+        'published_at',
         'content',
         'schedule',
         'image',
@@ -30,6 +42,7 @@ class Event extends Model
     protected $casts = [
         'schedule' => 'array',
         'event_date' => 'date',
+        'published_at' => 'datetime',
     ];
 
     protected static function slugFallbackPrefix(): string
@@ -43,6 +56,7 @@ class Event extends Model
             'home.available_months',
             'home.events.month.all',
             'events.featured',
+            'sitemap.xml',
             "event.detail.{$model->getKey()}",
         ];
 
