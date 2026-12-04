@@ -4,8 +4,8 @@ namespace App\Filament\Resources\TimelineResource\Pages;
 
 use App\Filament\Resources\TimelineResource;
 use Filament\Actions;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\EditRecord;
 
 class EditTimeline extends EditRecord
 {
@@ -17,6 +17,7 @@ class EditTimeline extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

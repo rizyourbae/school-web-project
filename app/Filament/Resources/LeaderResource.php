@@ -3,20 +3,18 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\LeaderResource\Pages;
-use App\Filament\Resources\LeaderResource\RelationManagers;
 use App\Models\Leader;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use App\Support\ImageUploadOptimizer;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class LeaderResource extends Resource
 {
@@ -24,40 +22,50 @@ class LeaderResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-user-circle';
 
-    protected static ?string $navigationLabel = 'Daftar Pimpinan';
+    protected static ?string $navigationGroup = 'SDM & Fasilitas';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Pimpinan Madrasah';
+
+    protected static ?string $modelLabel = 'Pimpinan Madrasah';
 
     public static function getPluralLabel(): string
     {
-        return 'Daftar Pimpinan';
+        return 'Pimpinan Madrasah';
     }
-
-    protected static ?string $navigationGroup = 'Halaman Selayang Pandang';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                TextInput::make('nama')
-                    ->required()
-                    ->maxLength(100),
-
-                TextInput::make('jenis_guru')
-                    ->label('Jenis Guru')
-                    ->maxLength(100),
-
-                FileUpload::make('foto')
-                    ->label('Foto Pimpinan')
-                    ->image()
-                    ->disk('public')
-                    ->directory('uploads/profil')
-                    ->imageEditor()
-                    ->imagePreviewHeight('150')
-                    ->nullable(),
-
-                TextInput::make('jabatan')
-                    ->label('Jabatan')
-                    ->required()
-                    ->maxLength(100),
+                Section::make('Data Pimpinan')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('nama')
+                            ->label('Nama')
+                            ->required()
+                            ->maxLength(100),
+                        TextInput::make('jenis_guru')
+                            ->label('Jenis Guru')
+                            ->maxLength(100),
+                        TextInput::make('jabatan')
+                            ->label('Jabatan')
+                            ->required()
+                            ->maxLength(100)
+                            ->columnSpanFull(),
+                        FileUpload::make('foto')
+                            ->label('Foto Pimpinan')
+                            ->image()
+                            ->disk('public')
+                            ->directory('uploads/profil')
+                            ->imageEditor()
+                            ->imagePreviewHeight('150')
+                            ->maxSize(5120)
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 800))
+                            ->nullable()
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -65,16 +73,15 @@ class LeaderResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('foto')->circular()->label('Foto'),
-                TextColumn::make('nama')->searchable(),
+                ImageColumn::make('foto')->disk('public')->circular()->label('Foto'),
+                TextColumn::make('nama')->searchable()->sortable(),
                 TextColumn::make('jenis_guru')->label('Jenis Guru')->searchable(),
                 TextColumn::make('jabatan')->label('Jabatan')->limit(40)->wrap(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -85,9 +92,7 @@ class LeaderResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

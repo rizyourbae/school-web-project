@@ -18,7 +18,9 @@ class ListEvents extends ListRecords
                 ->icon('heroicon-o-document-plus'),
         ];
     }
+
     protected static ?string $title = 'Daftar Informasi Madrasah';
+
     public function getSubheading(): ?string
     {
         return 'Silahkan kelola data sesuai keinginan';

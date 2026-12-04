@@ -3,68 +3,86 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\FacilityResource\Pages;
-use App\Filament\Resources\FacilityResource\RelationManagers;
 use App\Models\Facility;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Components\Tabs;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
+use App\Support\ImageUploadOptimizer;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class FacilityResource extends Resource
 {
     protected static ?string $model = Facility::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
+
+    protected static ?string $navigationGroup = 'SDM & Fasilitas';
+
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $navigationLabel = 'Fasilitas Madrasah';
+
     protected static ?string $modelLabel = 'Fasilitas Madrasah';
-    protected static ?string $navigationGroup = 'Halaman Selayang Pandang';
+
+    public static function getPluralLabel(): string
+    {
+        return 'Fasilitas Madrasah';
+    }
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                TextInput::make('name')
-                    ->label('Nama Fasilitas')
-                    ->required(),
-                Select::make('category')
-                    ->label('Kategori')
-                    ->options([
-                        'Akademik' => 'Akademik',
-                        'Umum' => 'Umum',
-                        'Ekstrakurikuler' => 'Ekstrakurikuler',
-                    ])
-                    ->nullable(),
-                Select::make('featured_type')
-                    ->label('Tipe Penempatan')
-                    ->options([
-                        'introduction' => 'Introduction (Foto Utama Atas)',
-                        'accent' => 'Accent (Foto Samping Atas)',
-                        'gallery' => 'Campus Gallery (Galeri Bawah)',
-                    ])
-                    ->default('gallery')
-                    ->required(),
-                Textarea::make('description')
-                    ->label('Deskripsi')
-                    ->nullable()
-                    ->rows(3),
-                FileUpload::make('image')
-                    ->label('Foto')
-                    ->image()
-                    ->directory('uploads/fasilitas')
-                    ->disk('public')
-                    ->imagePreviewHeight('150')
-                    ->nullable(),
+                Section::make('Detail Fasilitas')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama Fasilitas')
+                            ->required()
+                            ->columnSpanFull(),
+                        Select::make('category')
+                            ->label('Kategori')
+                            ->options([
+                                'Akademik' => 'Akademik',
+                                'Umum' => 'Umum',
+                                'Ekstrakurikuler' => 'Ekstrakurikuler',
+                            ])
+                            ->nullable(),
+                        Select::make('featured_type')
+                            ->label('Tipe Penempatan')
+                            ->options([
+                                'introduction' => 'Introduction (Foto Utama Atas)',
+                                'accent' => 'Accent (Foto Samping Atas)',
+                                'gallery' => 'Campus Gallery (Galeri Bawah)',
+                            ])
+                            ->default('gallery')
+                            ->required(),
+                        Textarea::make('description')
+                            ->label('Deskripsi')
+                            ->nullable()
+                            ->rows(3)
+                            ->columnSpanFull(),
+                        FileUpload::make('image')
+                            ->label('Foto')
+                            ->image()
+                            ->imageEditor()
+                            ->directory('uploads/fasilitas')
+                            ->disk('public')
+                            ->imagePreviewHeight('150')
+                            ->maxSize(5120)
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/fasilitas', maxWidth: 1600))
+                            ->nullable()
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -77,12 +95,15 @@ class FacilityResource extends Resource
                     ->disk('public')
                     ->circular(),
                 TextColumn::make('name')
-                    ->label('Nama'),
+                    ->label('Nama')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('category')
-                    ->label('Kategori'),
+                    ->label('Kategori')
+                    ->badge(),
                 TextColumn::make('featured_type')
                     ->label('Penempatan Foto')
-                    ->formatStateUsing(fn($state) => match ($state) {
+                    ->formatStateUsing(fn ($state) => match ($state) {
                         'introduction' => 'Introduction (Foto Utama Atas)',
                         'accent' => 'Accent (Foto Samping Atas)',
                         'gallery' => 'Campus Gallery (Galeri Bawah)',
@@ -93,12 +114,25 @@ class FacilityResource extends Resource
                     ->limit(40),
             ])
             ->defaultSort('id', 'desc')
-
             ->filters([
-                //
+                SelectFilter::make('featured_type')
+                    ->label('Penempatan')
+                    ->options([
+                        'introduction' => 'Introduction (Foto Utama)',
+                        'accent' => 'Accent (Foto Samping)',
+                        'gallery' => 'Campus Gallery',
+                    ]),
+                SelectFilter::make('category')
+                    ->label('Kategori')
+                    ->options([
+                        'Akademik' => 'Akademik',
+                        'Umum' => 'Umum',
+                        'Ekstrakurikuler' => 'Ekstrakurikuler',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -109,9 +143,7 @@ class FacilityResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

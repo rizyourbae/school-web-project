@@ -18,7 +18,9 @@ class ListTeachers extends ListRecords
                 ->icon('heroicon-o-document-plus'),
         ];
     }
+
     protected static ?string $title = 'Daftar Guru dan Staf';
+
     public function getSubheading(): ?string
     {
         return 'Silahkan kelola data sesuai keinginan';

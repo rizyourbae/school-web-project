@@ -4,8 +4,8 @@ namespace App\Filament\Resources\FacilityStatResource\Pages;
 
 use App\Filament\Resources\FacilityStatResource;
 use Filament\Actions;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\EditRecord;
 
 class EditFacilityStat extends EditRecord
 {
@@ -17,6 +17,7 @@ class EditFacilityStat extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

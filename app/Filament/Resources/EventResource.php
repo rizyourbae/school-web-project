@@ -3,85 +3,107 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventResource\Pages;
-use App\Filament\Resources\EventResource\RelationManagers;
 use App\Models\Event;
-use Filament\Forms;
-use Filament\Forms\Form;
+use App\Support\ImageUploadOptimizer;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\RichEditor;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ImageColumn;
+use Filament\Forms\Components\Tabs;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Forms\Components\Tabs;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EventResource extends Resource
 {
     protected static ?string $model = Event::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-date-range';
+    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+
+    protected static ?string $navigationGroup = 'Publikasi & Media';
+
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $navigationLabel = 'Kegiatan Madrasah';
+
+    protected static ?string $modelLabel = 'Kegiatan';
 
     public static function getPluralLabel(): string
     {
-        return 'Berita';
+        return 'Kegiatan';
     }
 
-    protected static ?string $navigationGroup = 'Halaman Navigasi';
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::count();
+    }
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Tabs::make('EventTabs')
+                    ->columnSpanFull()
                     ->tabs([
-                        Tabs\Tab::make('Data Event')
+                        Tabs\Tab::make('Data Kegiatan')
+                            ->columns(2)
                             ->schema([
                                 FileUpload::make('image')
-                                    ->label('Foto Event')
+                                    ->label('Foto Kegiatan')
                                     ->directory('uploads/events')
                                     ->image()
+                                    ->imageEditor()
                                     ->disk('public')
                                     ->imagePreviewHeight('150')
-                                    ->nullable(),
+                                    ->maxSize(5120)
+                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/events', maxWidth: 1600))
+                                    ->nullable()
+                                    ->columnSpanFull(),
                                 TextInput::make('title')
-                                    ->label('Judul Event')
-                                    ->required(),
+                                    ->label('Judul Kegiatan')
+                                    ->required()
+                                    ->columnSpanFull(),
                                 DatePicker::make('event_date')
-                                    ->label('Tanggal Event')
+                                    ->label('Tanggal Kegiatan')
                                     ->required(),
                                 TextInput::make('event_time')
-                                    ->label('Jam Event')
+                                    ->label('Jam Kegiatan')
+                                    ->placeholder('Contoh: 08.00 - 12.00 WITA')
                                     ->nullable(),
                                 TextInput::make('location')
                                     ->label('Lokasi')
-                                    ->required(),
+                                    ->required()
+                                    ->columnSpanFull(),
                                 RichEditor::make('content')
-                                    ->label('Konten Event')
-                                    ->required(),
+                                    ->label('Konten Kegiatan')
+                                    ->required()
+                                    ->columnSpanFull(),
                             ]),
-                        Tabs\Tab::make('Jadwal Event')
+                        Tabs\Tab::make('Jadwal Kegiatan')
                             ->schema([
+                                TextInput::make('title_schedule')
+                                    ->label('Judul Bagian Jadwal (Opsional)')
+                                    ->placeholder('Contoh: Rundown Acara')
+                                    ->nullable(),
                                 Repeater::make('schedule')
-                                    ->label('Jadwal Event (opsional)')
+                                    ->label('Jadwal Kegiatan (Opsional)')
                                     ->schema([
-                                        TextInput::make('time')->label('Tanggal Event')->nullable(),
-                                        TextInput::make('title_schedule')->label('Judul Jadwal')->nullable(),
-                                        Textarea::make('description')->label('Deskripsi')->nullable(),
+                                        TextInput::make('time')->label('Waktu / Sesi')->nullable(),
+                                        TextInput::make('title_schedule')->label('Judul Agenda')->nullable(),
+                                        Textarea::make('description')->label('Deskripsi')->rows(2)->nullable(),
                                     ])
                                     ->columns(1)
                                     ->minItems(0)
                                     ->maxItems(10)
                                     ->nullable(),
                             ]),
-                    ])
+                    ]),
             ]);
     }
 
@@ -91,12 +113,13 @@ class EventResource extends Resource
             ->columns([
                 ImageColumn::make('image')
                     ->label('Foto')
+                    ->disk('public')
                     ->width(80)
                     ->height(60),
                 TextColumn::make('title')
-                    ->label('Judul Event')
+                    ->label('Judul Kegiatan')
                     ->searchable()
-                    ->limit(30),
+                    ->limit(35),
                 TextColumn::make('event_date')
                     ->label('Tanggal')
                     ->date('d M Y')
@@ -105,16 +128,13 @@ class EventResource extends Resource
                     ->label('Jam'),
                 TextColumn::make('location')
                     ->label('Lokasi')
-                    ->limit(20),
-                TextColumn::make('created_at')
-                    ->label('Dibuat')
-                    ->dateTime('d M Y'),
+                    ->limit(25),
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('event_date', 'desc')
+            ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -125,9 +145,7 @@ class EventResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

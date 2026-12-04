@@ -3,29 +3,37 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProfileResource\Pages;
-use App\Filament\Resources\ProfileResource\RelationManagers;
 use App\Models\Profile;
-use Filament\Forms;
+use App\Support\ImageUploadOptimizer;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Tabs;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Forms\Components\Tabs;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\FileUpload;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProfileResource extends Resource
 {
     protected static ?string $model = Profile::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
-    protected static ?string $navigationGroup = 'Halaman Selayang Pandang';
+
+    protected static ?string $navigationGroup = 'Beranda & Profil';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Profil Madrasah';
 
     protected static ?string $modelLabel = 'Profil Madrasah';
+
+    public static function getPluralLabel(): string
+    {
+        return 'Profil Madrasah';
+    }
 
     public static function form(Form $form): Form
     {
@@ -52,6 +60,7 @@ class ProfileResource extends Resource
                                 Textarea::make('deskripsi')
                                     ->label('Deskripsi')
                                     ->required()
+                                    ->rows(4)
                                     ->columnSpanFull()
                                     ->validationMessages([
                                         'required' => 'Wajib diisi',
@@ -63,6 +72,7 @@ class ProfileResource extends Resource
                                 Textarea::make('visi')
                                     ->label('Visi')
                                     ->required()
+                                    ->rows(3)
                                     ->columnSpanFull()
                                     ->validationMessages([
                                         'required' => 'Wajib diisi',
@@ -70,6 +80,7 @@ class ProfileResource extends Resource
                                 Textarea::make('misi')
                                     ->label('Misi')
                                     ->required()
+                                    ->rows(4)
                                     ->columnSpanFull()
                                     ->validationMessages([
                                         'required' => 'Wajib diisi',
@@ -95,6 +106,7 @@ class ProfileResource extends Resource
                                 Textarea::make('isi_sambutan')
                                     ->label('Isi Sambutan')
                                     ->required()
+                                    ->rows(4)
                                     ->columnSpanFull()
                                     ->validationMessages([
                                         'required' => 'Wajib diisi',
@@ -106,6 +118,8 @@ class ProfileResource extends Resource
                                     ->image()
                                     ->imageEditor()
                                     ->imagePreviewHeight('150')
+                                    ->maxSize(5120)
+                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 800))
                                     ->openable()
                                     ->downloadable()
                                     ->columnSpanFull()
@@ -123,6 +137,8 @@ class ProfileResource extends Resource
                                     ->image()
                                     ->imageEditor()
                                     ->imagePreviewHeight('150')
+                                    ->maxSize(5120)
+                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/profil', maxWidth: 1600))
                                     ->openable()
                                     ->downloadable()
                                     ->columnSpanFull()
@@ -131,7 +147,7 @@ class ProfileResource extends Resource
                                     ]),
                             ]),
                     ])
-                    ->columnSpanFull()
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -141,14 +157,11 @@ class ProfileResource extends Resource
             ->columns([
                 TextColumn::make('judul_besar')->searchable()->sortable(),
                 TextColumn::make('subjudul')->limit(30),
-                TextColumn::make('updated_at')->dateTime()->label('Terakhir Diperbarui'),
+                TextColumn::make('updated_at')->dateTime('d M Y, H:i')->label('Terakhir Diperbarui'),
             ])
             ->defaultSort('updated_at', 'desc')
             ->paginationPageOptions([10, 25, 50])
-
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
@@ -162,9 +175,7 @@ class ProfileResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

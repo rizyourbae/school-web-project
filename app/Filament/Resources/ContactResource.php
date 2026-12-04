@@ -3,17 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ContactResource\Pages;
-use App\Filament\Resources\ContactResource\RelationManagers;
 use App\Models\Contact;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class ContactResource extends Resource
 {
@@ -21,36 +18,44 @@ class ContactResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-phone';
 
+    protected static ?string $navigationGroup = 'Informasi Kontak';
+
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $navigationLabel = 'Kontak Madrasah';
+
+    protected static ?string $modelLabel = 'Kontak Madrasah';
 
     public static function getPluralLabel(): string
     {
         return 'Kontak Madrasah';
     }
 
-    protected static ?string $navigationGroup = 'Halaman Navigasi';
-
-
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                TextInput::make('alamat')
-                    ->label('Alamat')
-                    ->required()
-                    ->maxLength(200),
-                TextInput::make('no_hp')
-                    ->label('No WhatsApp')
-                    ->required()
-                    ->maxLength(200),
-                TextInput::make('ket_1')
-                    ->label('Jam Operasional 1')
-                    ->required()
-                    ->maxLength(200),
-                TextInput::make('ket_2')
-                    ->label('Jam Operasional 2')
-                    ->required()
-                    ->maxLength(200),
+                Section::make('Informasi Kontak Madrasah')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('alamat')
+                            ->label('Alamat')
+                            ->required()
+                            ->maxLength(200)
+                            ->columnSpanFull(),
+                        TextInput::make('no_hp')
+                            ->label('No WhatsApp')
+                            ->required()
+                            ->maxLength(200),
+                        TextInput::make('ket_1')
+                            ->label('Jam Operasional 1')
+                            ->required()
+                            ->maxLength(200),
+                        TextInput::make('ket_2')
+                            ->label('Jam Operasional 2')
+                            ->required()
+                            ->maxLength(200),
+                    ]),
             ]);
     }
 
@@ -58,18 +63,12 @@ class ContactResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('alamat')
-                    ->label('Alamat'),
-                TextColumn::make('no_hp')
-                    ->label('WhatsApp'),
-                TextColumn::make('ket_1')
-                    ->label('Jam Operasional 1'),
-                TextColumn::make('ket_2')
-                    ->label('Jam Operasional 2'),
+                TextColumn::make('alamat')->label('Alamat'),
+                TextColumn::make('no_hp')->label('WhatsApp'),
+                TextColumn::make('ket_1')->label('Jam Operasional 1'),
+                TextColumn::make('ket_2')->label('Jam Operasional 2'),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
@@ -82,9 +81,7 @@ class ContactResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

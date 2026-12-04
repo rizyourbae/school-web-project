@@ -3,9 +3,8 @@
 namespace App\Filament\Resources\TeacherResource\Pages;
 
 use App\Filament\Resources\TeacherResource;
-use Filament\Actions;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 
 class CreateTeacher extends CreateRecord
 {
@@ -20,6 +19,7 @@ class CreateTeacher extends CreateRecord
             ->title('Sukses')
             ->body('Berhasil Menambahkan Data');
     }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

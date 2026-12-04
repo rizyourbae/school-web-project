@@ -18,7 +18,9 @@ class ListNews extends ListRecords
                 ->icon('heroicon-o-document-plus'),
         ];
     }
+
     protected static ?string $title = 'Daftar Berita Madrasah';
+
     public function getSubheading(): ?string
     {
         return 'Silahkan kelola data sesuai keinginan';

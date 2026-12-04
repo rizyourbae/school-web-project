@@ -4,8 +4,8 @@ namespace App\Filament\Resources\GalleryHeroResource\Pages;
 
 use App\Filament\Resources\GalleryHeroResource;
 use Filament\Actions;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\EditRecord;
 
 class EditGalleryHero extends EditRecord
 {
@@ -17,6 +17,7 @@ class EditGalleryHero extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

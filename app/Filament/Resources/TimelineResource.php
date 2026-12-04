@@ -3,19 +3,16 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TimelineResource\Pages;
-use App\Filament\Resources\TimelineResource\RelationManagers;
 use App\Models\Timeline;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Table;
 
 class TimelineResource extends Resource
 {
@@ -23,36 +20,43 @@ class TimelineResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-clock';
 
-    protected static ?string $navigationLabel = 'Linimasa';
+    protected static ?string $navigationGroup = 'Beranda & Profil';
 
-        public static function getPluralLabel(): string
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $navigationLabel = 'Linimasa Sejarah';
+
+    protected static ?string $modelLabel = 'Linimasa Sejarah';
+
+    public static function getPluralLabel(): string
     {
-        return 'Linimasa';
+        return 'Linimasa Sejarah';
     }
-
-    protected static ?string $navigationGroup = 'Halaman Selayang Pandang';
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Select::make('profile_id')
-                ->label('Profil Madrasah')
-                ->relationship('profile', 'judul_besar')
-                ->required()
-                ->searchable()
-                ->preload(),
-
-            TextInput::make('tahun')
-                ->label('Tahun')
-                ->required()
-                ->numeric()
-                ->minValue(1900)
-                ->maxValue(date('Y') + 10),
-
-            Textarea::make('keterangan')
-                ->label('Keterangan')
-                ->required()
-                ->columnSpanFull(),
+            Section::make('Data Linimasa')
+                ->columns(2)
+                ->schema([
+                    Select::make('profile_id')
+                        ->label('Profil Madrasah')
+                        ->relationship('profile', 'judul_besar')
+                        ->required()
+                        ->searchable()
+                        ->preload(),
+                    TextInput::make('tahun')
+                        ->label('Tahun')
+                        ->required()
+                        ->numeric()
+                        ->minValue(1900)
+                        ->maxValue((int) date('Y') + 10),
+                    Textarea::make('keterangan')
+                        ->label('Keterangan')
+                        ->required()
+                        ->rows(3)
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 
@@ -67,11 +71,10 @@ class TimelineResource extends Resource
             ])
             ->defaultSort('tahun', 'asc')
             ->paginated([10, 25, 50])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -82,9 +85,7 @@ class TimelineResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

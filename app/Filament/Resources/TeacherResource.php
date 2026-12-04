@@ -3,49 +3,117 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TeacherResource\Pages;
-use App\Filament\Resources\TeacherResource\RelationManagers;
 use App\Models\Teacher;
-use Filament\Forms;
+use App\Support\ImageUploadOptimizer;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class TeacherResource extends Resource
 {
     protected static ?string $model = Teacher::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user';
+    protected static ?string $navigationIcon = 'heroicon-o-users';
 
-    protected static ?string $navigationGroup = 'Halaman Selayang Pandang';
+    protected static ?string $navigationGroup = 'SDM & Fasilitas';
 
-    protected static ?string $modelLabel = 'Data Guru dan Staf';
+    protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationLabel = 'Guru dan Staf';
+    protected static ?string $modelLabel = 'Guru & Staff';
+
+    protected static ?string $navigationLabel = 'Guru & Staff';
+
+    public static function getPluralLabel(): string
+    {
+        return 'Guru & Staff';
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::count();
+    }
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                TextInput::make('name')
+                Section::make('Data Guru / Staff')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama')
+                            ->required(),
+                        Select::make('category')
+                            ->label('Kategori Bidang')
+                            ->options([
+                                'Umum' => 'Umum',
+                                'Agama' => 'Agama',
+                                'IPA' => 'IPA',
+                                'IPS' => 'IPS',
+                                'Bahasa' => 'Bahasa',
+                                'BK' => 'BK',
+                                'Staf Tata Usaha' => 'Staf Tata Usaha',
+                            ])
+                            ->searchable()
+                            ->required(),
+                        TextInput::make('position')
+                            ->label('Jabatan')
+                            ->nullable()
+                            ->placeholder('Contoh: Wali Kelas X / Pembina / Waka / Staf TU / Kepala'),
+                        TextInput::make('subject')
+                            ->label('Mapel')
+                            ->nullable()
+                            ->placeholder('Mapel Yang Diampu (Kosongkan Untuk Staf)'),
+                        FileUpload::make('photo')
+                            ->label('Foto')
+                            ->image()
+                            ->directory('uploads/guru_staf')
+                            ->disk('public')
+                            ->imageEditor()
+                            ->imagePreviewHeight('150')
+                            ->maxSize(5120)
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/guru_staf', maxWidth: 800))
+                            ->nullable()
+                            ->columnSpanFull(),
+                    ]),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                ImageColumn::make('photo')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->circular(),
+                TextColumn::make('name')
                     ->label('Nama')
-                    ->required(),
-                TextInput::make('position')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('position')
                     ->label('Jabatan')
-                    ->nullable()
-                    ->placeholder('Contoh: Wali Kelas X / Pembina / Waka / Staf TU / Kepala'),
-                TextInput::make('subject')
+                    ->searchable(),
+                TextColumn::make('subject')
                     ->label('Mapel')
-                    ->nullable()
-                    ->placeholder('Mapel Yang Diampu (Kosongkan Untuk Staf)'),
-                Select::make('category')
+                    ->searchable(),
+                TextColumn::make('category')
+                    ->label('Kategori')
+                    ->badge()
+                    ->sortable(),
+            ])
+            ->defaultSort('name')
+            ->filters([
+                SelectFilter::make('category')
                     ->label('Kategori Bidang')
                     ->options([
                         'Umum' => 'Umum',
@@ -55,41 +123,11 @@ class TeacherResource extends Resource
                         'Bahasa' => 'Bahasa',
                         'BK' => 'BK',
                         'Staf Tata Usaha' => 'Staf Tata Usaha',
-                    ])
-                    ->required(),
-                FileUpload::make('photo')
-                    ->label('Foto')
-                    ->image()
-                    ->directory('uploads/guru_staf')
-                    ->disk('public')
-                    ->imageEditor()
-                    ->imagePreviewHeight('150')
-                    ->nullable(),
-            ]);
-    }
-
-    public static function table(Table $table): Table
-    {
-        return $table
-            ->columns([
-                ImageColumn::make('photo')
-                ->label('Foto')
-                ->disk('public')
-                ->circular(),
-                TextColumn::make('name')
-                ->label('Nama'),
-                TextColumn::make('position')
-                ->label('Jabatan'),
-                TextColumn::make('subject')
-                ->label('Mapel'),
-                TextColumn::make('category')
-                ->label('Kategori'),
-            ])
-            ->filters([
-                //
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -100,9 +138,7 @@ class TeacherResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

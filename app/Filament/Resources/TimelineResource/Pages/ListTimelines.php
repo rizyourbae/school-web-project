@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\TimelineResource\Pages;
 
 use App\Filament\Resources\TimelineResource;
-use Filament\Actions;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -19,7 +18,9 @@ class ListTimelines extends ListRecords
                 ->icon('heroicon-o-document-plus'),
         ];
     }
+
     protected static ?string $title = 'Timeline Profil';
+
     public function getSubheading(): ?string
     {
         return 'Silahkan kelola data sesuai keinginan';

@@ -3,9 +3,8 @@
 namespace App\Filament\Resources\FacilityStatResource\Pages;
 
 use App\Filament\Resources\FacilityStatResource;
-use Filament\Actions;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Actions\CreateAction;
+use Filament\Resources\Pages\ListRecords;
 
 class ListFacilityStats extends ListRecords
 {

@@ -3,9 +3,8 @@
 namespace App\Filament\Resources\ProgramResource\Pages;
 
 use App\Filament\Resources\ProgramResource;
-use Filament\Actions;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Actions\CreateAction;
+use Filament\Resources\Pages\ListRecords;
 
 class ListPrograms extends ListRecords
 {
@@ -19,7 +18,9 @@ class ListPrograms extends ListRecords
                 ->icon('heroicon-o-document-plus'),
         ];
     }
+
     protected static ?string $title = 'Daftar Program';
+
     public function getSubheading(): ?string
     {
         return 'Silahkan kelola data sesuai keinginan';

@@ -3,78 +3,97 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewsResource\Pages;
-use App\Filament\Resources\NewsResource\RelationManagers;
 use App\Models\News;
-use Filament\Forms;
-use Filament\Forms\Components\TextInput;
+use App\Support\ImageUploadOptimizer;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class NewsResource extends Resource
 {
     protected static ?string $model = News::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-newspaper';
+
+    protected static ?string $navigationGroup = 'Publikasi & Media';
+
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $navigationLabel = 'Berita Madrasah';
+
+    protected static ?string $modelLabel = 'Berita';
 
     public static function getPluralLabel(): string
     {
         return 'Berita';
     }
 
-    protected static ?string $navigationGroup = 'Halaman Navigasi';
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::count();
+    }
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                TextInput::make('title')
-                    ->label('Judul Berita')
-                    ->required()
-                    ->maxLength(200),
-                TextInput::make('author')
-                    ->label('Penulis')
-                    ->nullable(),
-                DatePicker::make('date')
-                    ->label('Tanggal Berita')
-                    ->required(),
-                Select::make('category')
-                    ->label('Kategori')
-                    ->options([
-                        'Prestasi' => 'Prestasi',
-                        'Kegiatan' => 'Kegiatan',
-                        'Pengumuman' => 'Pengumuman',
-                        'Keagamaan' => 'Keagamaan',
-                        'Akademik' => 'Akademik',
-                        'Ekstrakurikuler' => 'Ekstrakurikuler',
-                        'Alumni' => 'Alumni',
-                        'Sosial' => 'Sosial dan Pengabdian',
-                        'Sarana' => 'Sarana dan Prasarana',
-                        'Lain-lain' => 'Lain-lain',
-                    ])
-                    ->required(),
-                FileUpload::make('image')
-                    ->label('Gambar Berita')
-                    ->image()
-                    ->imageEditor()
-                    ->directory('uploads/berita')
-                    ->disk('public')
-                    ->imagePreviewHeight('150')
-                    ->nullable(),
-                RichEditor::make('content')
-                    ->label('Isi Berita')
-                    ->required()
-                    ->columnSpanFull(),
+                Section::make('Informasi Berita')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('title')
+                            ->label('Judul Berita')
+                            ->required()
+                            ->maxLength(200)
+                            ->columnSpanFull(),
+                        TextInput::make('author')
+                            ->label('Penulis')
+                            ->nullable(),
+                        DatePicker::make('date')
+                            ->label('Tanggal Berita')
+                            ->default(now())
+                            ->required(),
+                        Select::make('category')
+                            ->label('Kategori')
+                            ->options([
+                                'Prestasi' => 'Prestasi',
+                                'Kegiatan' => 'Kegiatan',
+                                'Pengumuman' => 'Pengumuman',
+                                'Keagamaan' => 'Keagamaan',
+                                'Akademik' => 'Akademik',
+                                'Ekstrakurikuler' => 'Ekstrakurikuler',
+                                'Alumni' => 'Alumni',
+                                'Sosial' => 'Sosial dan Pengabdian',
+                                'Sarana' => 'Sarana dan Prasarana',
+                                'Lain-lain' => 'Lain-lain',
+                            ])
+                            ->searchable()
+                            ->required(),
+                        FileUpload::make('image')
+                            ->label('Gambar Berita')
+                            ->image()
+                            ->imageEditor()
+                            ->directory('uploads/berita')
+                            ->disk('public')
+                            ->imagePreviewHeight('150')
+                            ->maxSize(5120)
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => ImageUploadOptimizer::saveAsWebp($file, 'uploads/berita', maxWidth: 1600))
+                            ->nullable(),
+                        RichEditor::make('content')
+                            ->label('Isi Berita')
+                            ->required()
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -90,7 +109,7 @@ class NewsResource extends Resource
                     ->extraImgAttributes(['style' => 'object-fit: cover;']),
                 TextColumn::make('title')
                     ->label('Judul')
-                    ->limit(30)
+                    ->limit(35)
                     ->searchable(),
                 TextColumn::make('author')
                     ->label('Penulis')
@@ -98,14 +117,29 @@ class NewsResource extends Resource
                     ->sortable(),
                 TextColumn::make('date')
                     ->label('Tanggal')
-                    ->date('d-m-Y')
+                    ->date('d M Y')
                     ->sortable(),
                 TextColumn::make('category')
                     ->label('Kategori')
+                    ->badge()
                     ->sortable(),
             ])
+            ->defaultSort('date', 'desc')
             ->filters([
-                //
+                SelectFilter::make('category')
+                    ->label('Kategori')
+                    ->options([
+                        'Prestasi' => 'Prestasi',
+                        'Kegiatan' => 'Kegiatan',
+                        'Pengumuman' => 'Pengumuman',
+                        'Keagamaan' => 'Keagamaan',
+                        'Akademik' => 'Akademik',
+                        'Ekstrakurikuler' => 'Ekstrakurikuler',
+                        'Alumni' => 'Alumni',
+                        'Sosial' => 'Sosial dan Pengabdian',
+                        'Sarana' => 'Sarana dan Prasarana',
+                        'Lain-lain' => 'Lain-lain',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -120,9 +154,7 @@ class NewsResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array
