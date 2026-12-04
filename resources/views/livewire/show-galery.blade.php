@@ -61,11 +61,14 @@
                             @if ($gallery->description) data-description="{{ $gallery->description }}" @endif>
                             <img src="{{ asset('storage/' . $gallery->image) }}" class="img-fluid" loading="lazy"
                                 alt="{{ $gallery->title }}">
+                            <span class="gallery-zoom-badge" aria-hidden="true">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                            </span>
                             <div class="gallery-overlay">
-                                <span>{{ $gallery->title }}</span>
                                 @if ($gallery->category)
-                                <small class="d-block text-white-50 mt-1">{{ $gallery->category }}</small>
+                                <span class="gallery-category-pill">{{ $gallery->category }}</span>
                                 @endif
+                                <span>{{ $gallery->title }}</span>
                             </div>
                         </a>
                 </div>

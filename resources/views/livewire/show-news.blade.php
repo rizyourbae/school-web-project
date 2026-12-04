@@ -25,7 +25,7 @@
                             </div>
                             <div class="post-content">
                                 <h3 class="post-title">
-                                    <a wire:navigate href="{{ route('berita.detail', ['id' => $side->id]) }}">{{ $side->title }}</a>
+                                    <a wire:navigate href="{{ route('berita.detail', $side) }}">{{ $side->title }}</a>
                                 </h3>
                                 <div class="post-meta">
                                     <span>{{ \Carbon\Carbon::parse($side->date)->translatedFormat('d F Y') }}</span>
@@ -51,7 +51,7 @@
                         <div class="post-content">
                             <h2 class="post-title">
                                 <a wire:navigate
-                                    href="{{ route('berita.detail', ['id' => $heroNews->first()->id]) }}">{{ $heroNews->first()->title }}</a>
+                                    href="{{ route('berita.detail', $heroNews->first()) }}">{{ $heroNews->first()->title }}</a>
                             </h2>
                             <p class="post-excerpt">
                                 {{ Str::limit(strip_tags($heroNews->first()->content), 150, '...') }}
@@ -79,7 +79,7 @@
                             </div>
                             <div class="post-content">
                                 <h3 class="post-title">
-                                    <a wire:navigate href="{{ route('berita.detail', ['id' => $side->id]) }}">{{ $side->title }}</a>
+                                    <a wire:navigate href="{{ route('berita.detail', $side) }}">{{ $side->title }}</a>
                                 </h3>
                                 <div class="post-meta">
                                     <span>{{ \Carbon\Carbon::parse($side->date)->translatedFormat('d F Y') }}</span>
@@ -143,7 +143,7 @@
                                 <p class="post-category">{{ $item->category }}</p>
                                 <h2 class="title">
                                     <a wire:navigate
-                                        href="{{ route('berita.detail', ['id' => $item->id]) }}">{{ $item->title }}</a>
+                                        href="{{ route('berita.detail', $item) }}">{{ $item->title }}</a>
                                 </h2>
                                 <div class="post-meta">
                                     <time

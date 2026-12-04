@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------
-# Modern UI/UX Upgrades (Phase 4.2, 4.3 & Batch 1 Polish)
+# Modern UI/UX Upgrades (Phase 4.2, 4.3, Batch 1 & Batch 2 Polish)
 --------------------------------------------------------------*/
 :root {
     --background-color: #f6faf8;
@@ -24,6 +24,29 @@
     background-color: rgba(18, 36, 48, 0.92);
     backdrop-filter: blur(12px);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+
+/* Global Page Header & Scroll-Top Polish */
+.page-title.dark-background::before {
+    background: linear-gradient(
+        135deg,
+        rgba(11, 27, 38, 0.86) 0%,
+        rgba(8, 56, 42, 0.72) 55%,
+        rgba(11, 27, 38, 0.86) 100%
+    );
+}
+
+.page-title .subtitle {
+    max-width: 680px;
+    margin-inline: auto;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.02rem;
+    line-height: 1.6;
+}
+
+.scroll-top {
+    border-radius: 50%;
+    box-shadow: 0 8px 20px rgba(8, 145, 94, 0.28);
 }
 
 /* Hero Section Modern Polish */
@@ -253,10 +276,30 @@
     box-shadow: 0 4px 12px rgba(8, 145, 94, 0.25);
 }
 
-/* News Grid Cards Contrast & Rounded Polish */
+/* News Hero & Grid Cards Consistency */
+.news-hero .post-item .post-img {
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    background-color: #e9f0ec;
+}
+
+.news-hero .post-item .post-img .category {
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.news-posts .filter-toolbar {
+    border-color: var(--card-border-color) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+
 .news-posts .post-img {
     border-radius: 16px;
     box-shadow: var(--card-shadow);
+    border: 1px solid var(--card-border-color);
 }
 
 .news-posts .post-img::after {
@@ -386,7 +429,36 @@
     max-width: 100%;
 }
 
-/* Event Detail Rundown & Meta Polish */
+/* Events List & Detail Cards Consistency */
+.events-2 .events-list .event-item {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    background-color: #ffffff;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.events-2 .events-list .event-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.events-2 .sidebar .sidebar-item {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    background-color: #ffffff;
+}
+
+.events-2 .sidebar .sidebar-item.featured-event .featured-event-content img {
+    border-radius: 12px;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    object-fit: cover;
+}
+
 .event .event-image img {
     width: 100%;
     max-height: 460px;
@@ -461,6 +533,106 @@
 
 .event-calendar .day.is-selected .dot {
     background: #ffffff !important;
+}
+
+/* Galeri (ShowGalery) Polish */
+.students-life .students-life-banner {
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+}
+
+.students-life .students-life-gallery .gallery-item {
+    border-radius: 16px;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    background-color: #e9f0ec;
+}
+
+.students-life .students-life-gallery .gallery-item .gallery-overlay {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    text-align: left;
+    padding: 20px;
+    background: linear-gradient(
+        180deg,
+        rgba(11, 27, 38, 0.05) 0%,
+        rgba(11, 27, 38, 0.78) 100%
+    );
+}
+
+.students-life .students-life-gallery .gallery-item .gallery-zoom-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba(11, 27, 38, 0.65);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.students-life .students-life-gallery .gallery-item:hover .gallery-zoom-badge {
+    opacity: 1;
+}
+
+.students-life .students-life-gallery .gallery-item .gallery-category-pill {
+    display: inline-block;
+    background-color: rgba(8, 145, 94, 0.92);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+/* Fasilitas (ShowFacility) Polish */
+.campus-facilities .intro-row .intro-content .stats-container {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.campus-facilities .intro-row .intro-content .stats-container .stat-item {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 14px;
+    padding: 14px 18px;
+    min-width: 130px;
+}
+
+.campus-facilities .intro-row .intro-image-container .intro-image {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+.campus-facilities .campus-gallery-section .gallery-grid .gallery-item {
+    border-radius: 16px;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+}
+
+.campus-facilities
+    .campus-gallery-section
+    .gallery-grid
+    .gallery-item
+    .gallery-overlay {
+    padding: 20px;
+    background: linear-gradient(
+        to top,
+        rgba(11, 27, 38, 0.92) 0%,
+        rgba(11, 27, 38, 0.55) 65%,
+        transparent 100%
+    );
 }
 
 /* Profil MAN 2 (ShowAbout) Modern Upgrade */
@@ -659,7 +831,65 @@
     resize: vertical;
 }
 
-/* Staff Cards Uniformity */
+/* Staff Page & Cards Uniformity */
+.faculty--staff .search-container {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.faculty--staff .departments-nav {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.faculty--staff .departments-nav .nav-tabs {
+    border-bottom: none;
+    gap: 6px;
+}
+
+.faculty--staff .departments-nav .nav-link {
+    border: none;
+    border-radius: 10px;
+    color: var(--heading-color);
+    font-weight: 500;
+    padding: 10px 14px;
+    transition: all 0.2s ease;
+}
+
+.faculty--staff .departments-nav .nav-link:hover:not(.active) {
+    background-color: #ecfdf5;
+    color: var(--accent-color);
+}
+
+.faculty--staff .departments-nav .nav-link.active {
+    background-color: var(--accent-color);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(8, 145, 94, 0.24);
+}
+
+.faculty--staff .faculty-card {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #ffffff;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.faculty--staff .faculty-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+}
+
 .faculty--staff .faculty-card .faculty-image {
     aspect-ratio: 4 / 3;
     overflow: hidden;
@@ -678,12 +908,66 @@
 }
 
 .pagination-2 ul {
-    gap: 6px;
+    gap: 8px;
 }
 
-.pagination-2 ul li a,
-.pagination-2 ul li span {
+.pagination-2 li a,
+.pagination-2 li span.pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    height: 40px;
+    padding: 8px 16px;
     border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: 1px solid var(--card-border-color);
+}
+
+.pagination-2 li a {
+    background-color: #ffffff;
+    color: var(--heading-color);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.pagination-2 li a.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(8, 145, 94, 0.25);
+}
+
+.pagination-2 li a:hover:not(.active) {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background-color: #ecfdf5;
+}
+
+.pagination-2 li span.pagination-btn.disabled {
+    background-color: #f8fafc;
+    color: #94a3b8;
+    border-color: rgba(15, 23, 42, 0.06);
+    cursor: not-allowed;
+    user-select: none;
+}
+
+/* Touch Devices: Show gallery & facility captions cleanly without requiring hover */
+@media (hover: none) {
+    .students-life .students-life-gallery .gallery-item .gallery-overlay,
+    .campus-facilities
+        .campus-gallery-section
+        .gallery-grid
+        .gallery-item
+        .gallery-overlay {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .students-life .students-life-gallery .gallery-item .gallery-overlay span {
+        transform: translateY(0);
+    }
 }
 
 /* Mobile Responsive Adjustments */
@@ -703,5 +987,13 @@
     .hero .event-ticker .ticker-item {
         justify-content: center;
         text-align: center;
+    }
+
+    .pagination-2 li a,
+    .pagination-2 li span.pagination-btn {
+        min-width: 36px;
+        height: 36px;
+        padding: 6px 12px;
+        font-size: 0.85rem;
     }
 }

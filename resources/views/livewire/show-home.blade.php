@@ -160,7 +160,7 @@
                             <span class="post-category-badge">{{ $news->category }}</span>
                         </div>
                         <h2 class="title">
-                            <a href="{{ route('berita.detail', ['id' => $news->id]) }}"
+                            <a href="{{ route('berita.detail', $news) }}"
                                 wire:navigate>{{ $news->title }}</a>
                         </h2>
                         <div class="d-flex align-items-center mt-auto pt-3 border-top">
@@ -313,7 +313,7 @@
                                 </div>
                             </div>
                             <div class="event-actions mt-auto">
-                                <a wire:navigate href="{{ route('informasi.detail', $event->id) }}"
+                                <a wire:navigate href="{{ route('informasi.detail', $event) }}"
                                     class="btn-learn-more">Selengkapnya <i class="bi bi-arrow-right ms-1"></i></a>
                             </div>
                         </div>

@@ -46,7 +46,7 @@ class ShowHome extends Component
             'home.recent_news',
             now()->addHours(6),
             fn () => News::query()
-                ->select(['id', 'title', 'author', 'date', 'image', 'category'])
+                ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category'])
                 ->latestPublished()
                 ->take(3)
                 ->get()
@@ -111,7 +111,7 @@ class ShowHome extends Component
             now()->addHours(6),
             function () use ($month) {
                 $query = Event::query()
-                    ->select(['id', 'title', 'event_date', 'event_time', 'location', 'content'])
+                    ->select(['id', 'title', 'slug', 'event_date', 'event_time', 'location', 'content'])
                     ->latestFirst();
 
                 if ($month !== 'all') {

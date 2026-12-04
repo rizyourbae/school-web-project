@@ -13,11 +13,14 @@ use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EventResource extends Resource
@@ -68,6 +71,25 @@ class EventResource extends Resource
                                 TextInput::make('title')
                                     ->label('Judul Kegiatan')
                                     ->required()
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(function (?string $state, Set $set, Get $get, string $operation): void {
+                                        if ($operation === 'create' || blank($get('slug'))) {
+                                            $set('slug', Str::slug((string) $state));
+                                        }
+                                    })
+                                    ->columnSpanFull(),
+                                TextInput::make('slug')
+                                    ->label('Slug URL')
+                                    ->placeholder('otomatis-dari-judul-kegiatan')
+                                    ->helperText('URL unik kegiatan. Otomatis dibuat dari judul jika dikosongkan.')
+                                    ->maxLength(220)
+                                    ->alphaDash()
+                                    ->unique(ignoreRecord: true)
+                                    ->dehydrateStateUsing(fn (?string $state, Get $get): string => Event::generateUniqueSlug(
+                                        filled($state) ? $state : (string) $get('title'),
+                                        $get('id'),
+                                        'kegiatan'
+                                    ))
                                     ->columnSpanFull(),
                                 DatePicker::make('event_date')
                                     ->label('Tanggal Kegiatan')
@@ -120,6 +142,12 @@ class EventResource extends Resource
                     ->label('Judul Kegiatan')
                     ->searchable()
                     ->limit(35),
+                TextColumn::make('slug')
+                    ->label('Slug')
+                    ->limit(28)
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->copyable()
+                    ->searchable(),
                 TextColumn::make('event_date')
                     ->label('Tanggal')
                     ->date('d M Y')
@@ -133,6 +161,10 @@ class EventResource extends Resource
             ->defaultSort('event_date', 'desc')
             ->filters([])
             ->actions([
+                Tables\Actions\Action::make('view_public')
+                    ->label('Lihat')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->url(fn (Event $record): string => route('informasi.detail', $record), shouldOpenInNewTab: true),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

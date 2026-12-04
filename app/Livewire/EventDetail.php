@@ -3,8 +3,10 @@
 namespace App\Livewire;
 
 use App\Models\Event;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -12,11 +14,11 @@ use Livewire\Component;
 class EventDetail extends Component
 {
     #[Locked]
-    public int $eventId;
+    public string $slug;
 
-    public function mount(int $id): void
+    public function mount(string $slug): void
     {
-        $this->eventId = $id;
+        $this->slug = $slug;
         $this->event;
     }
 
@@ -24,9 +26,9 @@ class EventDetail extends Component
     public function event(): Event
     {
         return Cache::remember(
-            "event.detail.{$this->eventId}",
+            "event.detail.slug.{$this->slug}",
             now()->addHours(6),
-            fn () => Event::query()->findOrFail($this->eventId)
+            fn () => Event::query()->where('slug', $this->slug)->firstOrFail()
         );
     }
 
@@ -34,8 +36,8 @@ class EventDetail extends Component
     public function latestEvents(): Collection
     {
         return Event::query()
-            ->select(['id', 'title', 'event_date', 'location'])
-            ->where('id', '!=', $this->eventId)
+            ->select(['id', 'title', 'slug', 'event_date', 'location'])
+            ->where('id', '!=', $this->event->id)
             ->latestFirst()
             ->limit(3)
             ->get();
@@ -43,9 +45,29 @@ class EventDetail extends Component
 
     public function render()
     {
+        $event = $this->event;
+        $dateLabel = $event->event_date
+            ? Carbon::parse($event->event_date)->translatedFormat('d F Y')
+            : '';
+        $excerpt = Str::of(strip_tags((string) $event->content))->squish()->limit(130, '...')->toString();
+        $description = trim(collect([$dateLabel, $event->location, $excerpt])->filter()->implode(' • '));
+        $ogImage = $event->image
+            ? asset('storage/'.$event->image)
+            : asset('assets/img/education/events-1.webp');
+
         return view('livewire.event-detail', [
-            'event' => $this->event,
+            'event' => $event,
             'latestEvents' => $this->latestEvents,
-        ])->title($this->event->title.' - MAN 2 Samarinda');
+        ])
+            ->title($event->title.' - MAN 2 Samarinda')
+            ->layoutData([
+                'description' => $description !== '' ? $description : $event->title.' - Agenda kegiatan MAN 2 Samarinda.',
+                'ogType' => 'article',
+                'ogImage' => $ogImage,
+                'ogImageAlt' => $event->title,
+                'canonical' => route('informasi.detail', $event),
+                'publishedTime' => $event->event_date?->toIso8601String(),
+                'articleSection' => 'Kegiatan Madrasah',
+            ]);
     }
 }

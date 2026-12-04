@@ -31,26 +31,58 @@ class PublicRoutesTest extends TestCase
         ];
     }
 
-    public function test_news_detail_route_works_when_record_exists_and_returns_404_when_missing(): void
+    public function test_news_detail_uses_slug_renders_og_meta_and_redirects_legacy_numeric_id(): void
     {
         $news = News::query()->first();
 
         if ($news !== null) {
-            $this->get(route('berita.detail', $news->id))->assertStatus(200);
+            $slugUrl = route('berita.detail', $news);
+
+            $this->assertNotEmpty($news->slug);
+            $this->assertFalse(ctype_digit($news->slug));
+            $this->assertStringEndsWith('/berita/'.$news->slug, $slugUrl);
+
+            $this->get($slugUrl)
+                ->assertStatus(200)
+                ->assertSee('<meta property="og:type" content="article">', false)
+                ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+                ->assertSee('<link rel="canonical" href="'.e($slugUrl).'">', false)
+                ->assertSee(urlencode($slugUrl), false);
+
+            $this->get('/berita/'.$news->id)
+                ->assertStatus(301)
+                ->assertRedirect($slugUrl);
         }
 
         $this->get('/berita/999999999')->assertStatus(404);
+        $this->get('/berita/berita-yang-tidak-tersedia-xyz')->assertStatus(404);
     }
 
-    public function test_event_detail_route_works_when_record_exists_and_returns_404_when_missing(): void
+    public function test_event_detail_uses_slug_renders_og_meta_and_redirects_legacy_numeric_id(): void
     {
         $event = Event::query()->first();
 
         if ($event !== null) {
-            $this->get(route('informasi.detail', $event->id))->assertStatus(200);
+            $slugUrl = route('informasi.detail', $event);
+
+            $this->assertNotEmpty($event->slug);
+            $this->assertFalse(ctype_digit($event->slug));
+            $this->assertStringEndsWith('/informasi/'.$event->slug, $slugUrl);
+
+            $this->get($slugUrl)
+                ->assertStatus(200)
+                ->assertSee('<meta property="og:type" content="article">', false)
+                ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+                ->assertSee('<link rel="canonical" href="'.e($slugUrl).'">', false)
+                ->assertSee(urlencode($slugUrl), false);
+
+            $this->get('/informasi/'.$event->id)
+                ->assertStatus(301)
+                ->assertRedirect($slugUrl);
         }
 
         $this->get('/informasi/999999999')->assertStatus(404);
+        $this->get('/informasi/kegiatan-yang-tidak-tersedia-xyz')->assertStatus(404);
     }
 
     public function test_admin_panel_redirects_guest_to_login(): void

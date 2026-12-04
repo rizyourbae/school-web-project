@@ -27,7 +27,7 @@ class ShowNews extends Component
             'news.hero',
             now()->addHours(6),
             fn () => News::query()
-                ->select(['id', 'title', 'author', 'date', 'image', 'category', 'content'])
+                ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category', 'content'])
                 ->latestPublished()
                 ->take(5)
                 ->get()
@@ -83,7 +83,7 @@ class ShowNews extends Component
         $hasActiveFilter = $this->category !== '' || $searchTerm !== '';
 
         $query = News::query()
-            ->select(['id', 'title', 'author', 'date', 'image', 'category'])
+            ->select(['id', 'title', 'slug', 'author', 'date', 'image', 'category'])
             ->latestPublished();
 
         if ($this->category !== '') {

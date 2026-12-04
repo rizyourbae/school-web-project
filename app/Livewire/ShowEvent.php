@@ -95,7 +95,7 @@ class ShowEvent extends Component
         $month = max(1, min(12, (int) $this->calendarMonth));
 
         $eventsQuery = Event::query()
-            ->select(['id', 'title', 'event_date', 'event_time', 'location', 'content'])
+            ->select(['id', 'title', 'slug', 'event_date', 'event_time', 'location', 'content'])
             ->latestFirst();
 
         if ($this->selectedDay !== null) {
@@ -106,7 +106,7 @@ class ShowEvent extends Component
         $events = $eventsQuery->paginate($this->perPage);
 
         $calendarEvents = Event::query()
-            ->select(['id', 'title', 'event_date'])
+            ->select(['id', 'title', 'slug', 'event_date'])
             ->inMonth($year, $month)
             ->get()
             ->groupBy(fn (Event $event) => $event->event_date?->day ?? Carbon::parse((string) $event->event_date)->day);

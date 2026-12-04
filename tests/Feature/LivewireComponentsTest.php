@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\EventDetail;
+use App\Livewire\NewsDetail;
 use App\Livewire\ShowAbout;
 use App\Livewire\ShowContact;
 use App\Livewire\ShowEvent;
@@ -10,6 +12,8 @@ use App\Livewire\ShowGalery;
 use App\Livewire\ShowHome;
 use App\Livewire\ShowNews;
 use App\Livewire\ShowStaff;
+use App\Models\Event;
+use App\Models\News;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -79,6 +83,23 @@ class LivewireComponentsTest extends TestCase
             ->assertDontSee('data-aos=', false)
             ->call('selectCategory', 'Kegiatan')
             ->assertSet('category', '');
+    }
+
+    public function test_detail_components_mount_by_slug(): void
+    {
+        if ($news = News::query()->first()) {
+            Livewire::test(NewsDetail::class, ['slug' => $news->slug])
+                ->assertStatus(200)
+                ->assertSee($news->title);
+        }
+
+        if ($event = Event::query()->first()) {
+            Livewire::test(EventDetail::class, ['slug' => $event->slug])
+                ->assertStatus(200)
+                ->assertSee($event->title);
+        }
+
+        $this->assertTrue(true);
     }
 
     public function test_all_public_livewire_components_render_cleanly(): void

@@ -7,7 +7,7 @@
             ['label' => 'Guru & Staff'],
         ]" />
 
-    <!-- Faculty  Staff Section -->
+    <!-- Faculty Staff Section -->
     <section id="faculty--staff" class="faculty--staff section">
 
         <div class="container">
@@ -16,28 +16,32 @@
                 <div class="col-lg-8 mx-auto">
                     <form wire:submit.prevent="$refresh" class="search-container">
                         <div class="input-group">
-                            <input type="text" wire:model.live.debounce.300ms="q" class="form-control"
-                                placeholder="Kolom Pencarian">
+                            <span class="input-group-text bg-white border-end-0 text-muted">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" wire:model.live.debounce.300ms="q" class="form-control border-start-0"
+                                placeholder="Cari nama guru, mata pelajaran, atau jabatan..."
+                                aria-label="Cari guru dan staf">
                             @if ($q !== '')
                             <button class="btn btn-outline-secondary" type="button" wire:click="resetSearch"
                                 aria-label="Reset pencarian" title="Reset pencarian">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                             @endif
-                            <button class="btn search-btn" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
+                            <button class="btn search-btn px-4" type="submit" aria-label="Cari">Cari</button>
                         </div>
-                        <div class="filters mt-3">
-                            <div class="form-check form-check-inline">
+                        <div class="filters mt-3 d-flex flex-wrap gap-3">
+                            <div class="form-check form-check-inline m-0">
                                 <input class="form-check-input" type="radio" id="filterNama" wire:model.live="search_by"
                                     value="nama">
                                 <label class="form-check-label" for="filterNama">Nama Guru/Staf</label>
                             </div>
-                            <div class="form-check form-check-inline">
+                            <div class="form-check form-check-inline m-0">
                                 <input class="form-check-input" type="radio" id="filterBidang" wire:model.live="search_by"
                                     value="bidang">
                                 <label class="form-check-label" for="filterBidang">Mata Pelajaran</label>
                             </div>
-                            <div class="form-check form-check-inline">
+                            <div class="form-check form-check-inline m-0">
                                 <input class="form-check-input" type="radio" id="filterJabatan" wire:model.live="search_by"
                                     value="jabatan">
                                 <label class="form-check-label" for="filterJabatan">Jabatan</label>
@@ -47,7 +51,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row g-4">
                 <div class="col-lg-3">
                     <div class="departments-nav">
                         <h4 class="departments-title">Bidang</h4>
@@ -56,7 +60,7 @@
                             <li class="nav-item">
                                 <a href="?activeCategory={{ urlencode($category) }}"
                                     wire:click.prevent="selectCategory('{{ $category }}')"
-                                    class="nav-link @if ($activeCategory === $category) active bg-success text-white @endif">
+                                    class="nav-link @if ($activeCategory === $category) active @endif">
                                     {{ $category }}
                                 </a>
                             </li>
@@ -67,7 +71,10 @@
 
                 <div class="col-lg-9">
                     <div class="department-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                        <h3 class="mb-0">{{ $q ? 'Hasil Pencarian' : 'Bidang ' . $activeCategory }}</h3>
+                        <div>
+                            <h3 class="mb-1">{{ $q ? 'Hasil Pencarian' : 'Bidang ' . $activeCategory }}</h3>
+                            <p class="text-muted small mb-0">Menampilkan {{ $staffs->count() }} tenaga pendidik &amp; kependidikan</p>
+                        </div>
                         @if ($q !== '')
                         <button type="button" wire:click="resetSearch" class="btn btn-sm btn-outline-success rounded-pill px-3">
                             <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Pencarian
@@ -114,5 +121,5 @@
         </div>
 
     </section>
-    <!-- /Faculty  Staff Section -->
+    <!-- /Faculty Staff Section -->
 </main>

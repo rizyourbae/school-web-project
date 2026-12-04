@@ -217,6 +217,101 @@
         });
     }
 
+    function initNativeShareButtons() {
+        if (
+            typeof navigator === "undefined" ||
+            typeof navigator.share !== "function"
+        ) {
+            return;
+        }
+
+        document.querySelectorAll("[data-native-share]").forEach((btn) => {
+            btn.classList.remove("d-none");
+        });
+    }
+
+    window.copyShareLink = function (button, url) {
+        if (!button || !url) return;
+
+        const markCopied = () => {
+            const label = button.querySelector(".copy-label");
+            const icon = button.querySelector("i");
+            if (label) {
+                label.textContent = "Tersalin!";
+            }
+            if (icon) {
+                icon.classList.remove("bi-link-45deg");
+                icon.classList.add("bi-check2");
+            }
+            button.classList.remove("btn-outline-secondary");
+            button.classList.add("btn-success");
+
+            clearTimeout(button._copyTimer);
+            button._copyTimer = setTimeout(() => {
+                if (label) {
+                    label.textContent = "Salin Link";
+                }
+                if (icon) {
+                    icon.classList.remove("bi-check2");
+                    icon.classList.add("bi-link-45deg");
+                }
+                button.classList.remove("btn-success");
+                button.classList.add("btn-outline-secondary");
+            }, 2000);
+        };
+
+        if (
+            navigator.clipboard &&
+            typeof navigator.clipboard.writeText === "function"
+        ) {
+            navigator.clipboard
+                .writeText(url)
+                .then(markCopied)
+                .catch(() => {});
+            return;
+        }
+
+        const tempInput = document.createElement("input");
+        tempInput.value = url;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+            if (document.execCommand("copy")) {
+                markCopied();
+            }
+        } catch (_) {}
+        document.body.removeChild(tempInput);
+    };
+
+    window.nativeShare = function (title, url) {
+        if (
+            typeof navigator === "undefined" ||
+            typeof navigator.share !== "function"
+        ) {
+            return;
+        }
+
+        navigator
+            .share({
+                title: title || document.title,
+                url: url || window.location.href,
+            })
+            .catch(() => {});
+    };
+
+    window.scrollToPaginationTop = function (el) {
+        if (!el) return;
+        const section = el.closest("section.section");
+        if (!section) return;
+        const headerOffset = 92;
+        const targetTop =
+            section.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: "smooth",
+        });
+    };
+
     window.sendMessage = function (form) {
         if (!form) return false;
         const phone = form.dataset.waPhone || "628115817272";
@@ -273,6 +368,7 @@
         initIsotope();
         initSwiper();
         initGLightbox();
+        initNativeShareButtons();
     }
 
     if (!window.__man2ScrollBound) {
@@ -308,6 +404,7 @@
                 succeed(() => {
                     queueMicrotask(() => {
                         initGLightbox();
+                        initNativeShareButtons();
                         if (typeof AOS !== "undefined") {
                             if (typeof AOS.refreshHard === "function") {
                                 AOS.refreshHard();

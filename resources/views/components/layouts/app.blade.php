@@ -2,18 +2,43 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @php
+    $metaTitle = $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi';
+    $metaDescription = $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.';
+    $metaCanonical = $canonical ?? url()->current();
+    $metaOgType = $ogType ?? 'website';
+    $metaOgImage = $ogImage ?? asset('assets/img/education/lapangan.webp');
+    $metaOgImageAlt = $ogImageAlt ?? $metaTitle;
+    @endphp
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>{{ $title ?? 'MAN 2 Samarinda - Madrasah Unggulan Berprestasi' }}</title>
-    <meta name="description"
-        content="{{ $description ?? 'Website resmi MAN 2 Samarinda. Informasi profil madrasah, program unggulan, berita terbaru, kegiatan siswa, guru dan staff, serta layanan akademik.' }}">
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
     <meta name="keywords"
         content="MAN 2 Samarinda, Madrasah Aliyah Negeri 2 Samarinda, MANPK Samarinda, Sekolah Islam Samarinda, PPDB MAN 2">
-    <meta property="og:title" content="{{ $title ?? 'MAN 2 Samarinda' }}">
-    <meta property="og:description"
-        content="{{ $description ?? 'Madrasah Aliyah Negeri 2 Samarinda - Unggul dalam prestasi, berkarakter Islami.' }}">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ asset('assets/img/icon-man2.png') }}">
+    <link rel="canonical" href="{{ $metaCanonical }}">
+
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:site_name" content="MAN 2 Samarinda">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:type" content="{{ $metaOgType }}">
+    <meta property="og:url" content="{{ $metaCanonical }}">
+    <meta property="og:image" content="{{ $metaOgImage }}">
+    <meta property="og:image:alt" content="{{ $metaOgImageAlt }}">
+    @if (! empty($publishedTime))
+    <meta property="article:published_time" content="{{ $publishedTime }}">
+    @endif
+    @if (! empty($articleSection))
+    <meta property="article:section" content="{{ $articleSection }}">
+    @endif
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $metaOgImage }}">
 
     <!-- Favicons -->
     <link href="{{ asset('assets/img/icon-man2.png') }}" rel="icon">

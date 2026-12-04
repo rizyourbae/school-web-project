@@ -43,7 +43,7 @@
                                     <p><i class="bi bi-geo-alt"></i> {{ $event->location }}</p>
                                 </div>
                                 <p>{{ \Illuminate\Support\Str::limit(strip_tags($event->content), 120, '...') }}</p>
-                                <a wire:navigate href="{{ route('informasi.detail', $event->id) }}" class="btn-event">
+                                <a wire:navigate href="{{ route('informasi.detail', $event) }}" class="btn-event">
                                     Selengkapnya <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>
@@ -153,7 +153,7 @@
                             </p>
                             <p>{{ \Illuminate\Support\Str::limit(strip_tags($featuredEvent->content), 100) }}
                             </p>
-                            <a wire:navigate href="{{ route('informasi.detail', $featuredEvent->id) }}"
+                            <a wire:navigate href="{{ route('informasi.detail', $featuredEvent) }}"
                                 class="btn-register">Lihat</a>
                         </div>
                     </div>

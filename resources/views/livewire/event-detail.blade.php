@@ -69,8 +69,11 @@
                         @endif
 
                         @php
-                        $shareUrl = route('informasi.detail', ['id' => $event->id]);
+                        $shareUrl = route('informasi.detail', $event);
                         $waShareUrl = 'https://api.whatsapp.com/send?text=' . urlencode($event->title . ' - ' . $shareUrl);
+                        $tgShareUrl = 'https://t.me/share/url?url=' . urlencode($shareUrl) . '&text=' . urlencode($event->title);
+                        $fbShareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' . urlencode($shareUrl);
+                        $xShareUrl = 'https://twitter.com/intent/tweet?text=' . urlencode($event->title) . '&url=' . urlencode($shareUrl);
                         @endphp
 
                         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center pt-4 mt-4 border-top">
@@ -78,16 +81,42 @@
                                 <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Kegiatan
                             </a>
 
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <span class="text-muted small me-1">Bagikan:</span>
+                            <div class="d-flex flex-wrap align-items-center gap-2 share-bar">
+                                <span class="text-muted small fw-medium me-1">Bagikan:</span>
                                 <a href="{{ $waShareUrl }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Bagikan kegiatan ke WhatsApp"
                                     class="btn btn-success btn-sm rounded-pill px-3">
                                     <i class="bi bi-whatsapp me-1"></i> WhatsApp
                                 </a>
+                                <a href="{{ $tgShareUrl }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Bagikan kegiatan ke Telegram"
+                                    class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    <i class="bi bi-telegram me-1"></i> Telegram
+                                </a>
+                                <a href="{{ $fbShareUrl }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Bagikan kegiatan ke Facebook"
+                                    title="Bagikan ke Facebook"
+                                    class="btn btn-outline-primary btn-sm rounded-pill px-2">
+                                    <i class="bi bi-facebook"></i>
+                                </a>
+                                <a href="{{ $xShareUrl }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Bagikan kegiatan ke X"
+                                    title="Bagikan ke X"
+                                    class="btn btn-outline-dark btn-sm rounded-pill px-2">
+                                    <i class="bi bi-twitter-x"></i>
+                                </a>
                                 <button type="button"
-                                    onclick="navigator.clipboard?.writeText('{{ $shareUrl }}').then(() => { const el = this.querySelector('.copy-label'); if (el) { el.textContent = 'Tersalin!'; setTimeout(() => el.textContent = 'Salin Link', 2000); } })"
+                                    onclick="window.copyShareLink(this, @js($shareUrl))"
+                                    aria-label="Salin tautan kegiatan"
                                     class="btn btn-outline-secondary btn-sm rounded-pill px-3">
                                     <i class="bi bi-link-45deg me-1"></i> <span class="copy-label">Salin Link</span>
+                                </button>
+                                <button type="button"
+                                    data-native-share
+                                    onclick="window.nativeShare(@js($event->title), @js($shareUrl))"
+                                    aria-label="Bagikan kegiatan melalui perangkat"
+                                    class="btn btn-outline-success btn-sm rounded-pill px-3 d-none">
+                                    <i class="bi bi-share me-1"></i> Bagikan
                                 </button>
                             </div>
                         </div>
@@ -108,7 +137,7 @@
                                 </div>
                                 <div class="related-event-info">
                                     <h4 class="mb-1">
-                                        <a wire:navigate href="{{ route('informasi.detail', $latest->id) }}">
+                                        <a wire:navigate href="{{ route('informasi.detail', $latest) }}">
                                             {{ $latest->title }}
                                         </a>
                                     </h4>

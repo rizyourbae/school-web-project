@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ClearsPublicCache;
+use App\Models\Concerns\HasUniqueSlug;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +13,11 @@ class Event extends Model
 {
     use ClearsPublicCache;
     use HasFactory;
+    use HasUniqueSlug;
 
     protected $fillable = [
         'title',
+        'slug',
         'title_schedule',
         'event_date',
         'event_time',
@@ -29,6 +32,11 @@ class Event extends Model
         'event_date' => 'date',
     ];
 
+    protected static function slugFallbackPrefix(): string
+    {
+        return 'kegiatan';
+    }
+
     protected static function publicCacheKeys(Model $model): array
     {
         $keys = [
@@ -37,6 +45,16 @@ class Event extends Model
             'events.featured',
             "event.detail.{$model->getKey()}",
         ];
+
+        $slug = (string) ($model->getAttribute('slug') ?? '');
+        if ($slug !== '') {
+            $keys[] = "event.detail.slug.{$slug}";
+        }
+
+        $originalSlug = (string) ($model->getOriginal('slug') ?? '');
+        if ($originalSlug !== '' && $originalSlug !== $slug) {
+            $keys[] = "event.detail.slug.{$originalSlug}";
+        }
 
         for ($month = 1; $month <= 12; $month++) {
             $keys[] = "home.events.month.{$month}";

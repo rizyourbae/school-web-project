@@ -12,12 +12,15 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class NewsResource extends Resource
@@ -55,6 +58,25 @@ class NewsResource extends Resource
                             ->label('Judul Berita')
                             ->required()
                             ->maxLength(200)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function (?string $state, Set $set, Get $get, string $operation): void {
+                                if ($operation === 'create' || blank($get('slug'))) {
+                                    $set('slug', Str::slug((string) $state));
+                                }
+                            })
+                            ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug URL')
+                            ->placeholder('otomatis-dari-judul-berita')
+                            ->helperText('URL unik berita. Otomatis dibuat dari judul jika dikosongkan.')
+                            ->maxLength(220)
+                            ->alphaDash()
+                            ->unique(ignoreRecord: true)
+                            ->dehydrateStateUsing(fn (?string $state, Get $get): string => News::generateUniqueSlug(
+                                filled($state) ? $state : (string) $get('title'),
+                                $get('id'),
+                                'berita'
+                            ))
                             ->columnSpanFull(),
                         TextInput::make('author')
                             ->label('Penulis')
@@ -111,6 +133,12 @@ class NewsResource extends Resource
                     ->label('Judul')
                     ->limit(35)
                     ->searchable(),
+                TextColumn::make('slug')
+                    ->label('Slug')
+                    ->limit(28)
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->copyable()
+                    ->searchable(),
                 TextColumn::make('author')
                     ->label('Penulis')
                     ->limit(20)
@@ -142,6 +170,10 @@ class NewsResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('view_public')
+                    ->label('Lihat')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->url(fn (News $record): string => route('berita.detail', $record), shouldOpenInNewTab: true),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
