@@ -2,27 +2,50 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Event;
-use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
 
 class EventDetail extends Component
 {
-    public $event;
-    public $latestEvents;
+    #[Locked]
+    public int $eventId;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
-        $this->event = Event::findOrFail($id);
-        // Event terbaru di sidebar (exclude current)
-        $this->latestEvents = Event::where('id', '!=', $id)
-            ->orderBy('event_date', 'desc')
+        $this->eventId = $id;
+        $this->event;
+    }
+
+    #[Computed]
+    public function event(): Event
+    {
+        return Cache::remember(
+            "event.detail.{$this->eventId}",
+            now()->addHours(6),
+            fn () => Event::query()->findOrFail($this->eventId)
+        );
+    }
+
+    #[Computed]
+    public function latestEvents(): Collection
+    {
+        return Event::query()
+            ->select(['id', 'title', 'event_date', 'location'])
+            ->where('id', '!=', $this->eventId)
+            ->latestFirst()
             ->limit(3)
             ->get();
     }
 
     public function render()
     {
-        return view('livewire.event-detail');
+        return view('livewire.event-detail', [
+            'event' => $this->event,
+            'latestEvents' => $this->latestEvents,
+        ])->title($this->event->title.' - MAN 2 Samarinda');
     }
 }

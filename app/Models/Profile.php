@@ -2,13 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ClearsPublicCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Timeline;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Profile extends Model
 {
+    use ClearsPublicCache;
     use HasFactory;
+
+    protected static array $cacheKeys = [
+        'about.profile',
+    ];
 
     protected $fillable = [
         // Bagian: Our Story
@@ -29,8 +35,8 @@ class Profile extends Model
         'sejarah_singkat',
     ];
 
-    public function timelines()
+    public function timelines(): HasMany
     {
-        return $this->hasMany(Timeline::class);
+        return $this->hasMany(Timeline::class)->orderBy('tahun');
     }
 }

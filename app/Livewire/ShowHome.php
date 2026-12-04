@@ -2,72 +2,130 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Beranda;
-use App\Models\Program;
-use App\Models\News;
 use App\Models\Event;
+use App\Models\News;
+use App\Models\Program;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
 
 class ShowHome extends Component
 {
-    public $beranda;
-    public $filter = '*'; // Default filter untuk Semua Program
-    public $recentNews;
-    public $selectedMonth = 'all';
-    public function updatedSelectedMonth($value)
+    public string $filter = '*';
+
+    public string $selectedMonth = 'all';
+
+    #[Computed]
+    public function beranda(): ?Beranda
     {
-        // Reset page kalau pakai pagination (kalau perlu)
+        return Cache::remember(
+            'home.beranda',
+            now()->addHours(6),
+            fn () => Beranda::query()->first()
+        );
     }
 
-    public function mount()
+    #[Computed]
+    public function recentNews(): Collection
     {
-        $this->beranda = Beranda::first(); // Ambil data beranda pertama
-        $this->recentNews = News::orderByDesc('date')->take(3)->get();
+        return Cache::remember(
+            'home.recent_news',
+            now()->addHours(6),
+            fn () => News::query()
+                ->select(['id', 'title', 'author', 'date', 'image', 'category'])
+                ->latestPublished()
+                ->take(3)
+                ->get()
+        );
+    }
+
+    #[Computed]
+    public function programs(): Collection
+    {
+        $programs = Cache::remember(
+            'home.programs',
+            now()->addHours(6),
+            fn () => Program::query()
+                ->select(['id', 'name', 'type', 'badge', 'description', 'image', 'order'])
+                ->ordered()
+                ->get()
+        );
+
+        if ($this->filter === '*') {
+            return $programs;
+        }
+
+        return $programs->where('type', $this->filter)->values();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function months(): array
+    {
+        $monthNumbers = Cache::remember(
+            'home.available_months',
+            now()->addHours(6),
+            fn () => Event::query()
+                ->whereNotNull('event_date')
+                ->pluck('event_date')
+                ->map(fn ($date) => Carbon::parse($date)->month)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all()
+        );
+
+        $months = [];
+        foreach ($monthNumbers as $monthNumber) {
+            $months[$monthNumber] = Carbon::create(null, $monthNumber, 1)->translatedFormat('F');
+        }
+
+        return $months;
+    }
+
+    #[Computed]
+    public function events(): Collection
+    {
+        $month = $this->selectedMonth === 'all'
+            ? 'all'
+            : (string) max(1, min(12, (int) $this->selectedMonth));
+
+        return Cache::remember(
+            "home.events.month.{$month}",
+            now()->addHours(6),
+            function () use ($month) {
+                $query = Event::query()
+                    ->select(['id', 'title', 'event_date', 'event_time', 'location', 'content'])
+                    ->latestFirst();
+
+                if ($month !== 'all') {
+                    $query->whereMonth('event_date', (int) $month);
+                }
+
+                return $query->limit(4)->get();
+            }
+        );
+    }
+
+    public function filterPrograms(string $type): void
+    {
+        $this->filter = $type;
     }
 
     public function render()
     {
-        $programs = Program::query();
-
-        if ($this->filter != '*') {
-            $programs = $programs->where('type', $this->filter);
-        }
-
-        $programs = $programs->orderBy('order')->get(); // Ambil semua program sesuai filter dan urutan
-
-        // Ambil semua bulan yang ada pada event
-        $availableMonths = Event::selectRaw('MONTH(event_date) as month')
-            ->distinct()
-            ->orderBy('month')
-            ->pluck('month')
-            ->toArray();
-
-        // Untuk dropdown bulan, + label bulannya
-        $months = [];
-        foreach ($availableMonths as $m) {
-            $months[$m] = Carbon::create()->month($m)->translatedFormat('F');
-        }
-
-        // Query event
-        $eventsQuery = Event::orderBy('event_date', 'desc');
-        if ($this->selectedMonth !== 'all') {
-            $eventsQuery->whereMonth('event_date', $this->selectedMonth);
-        }
-        $events = $eventsQuery->limit(4)->get();
-
         return view('livewire.show-home', [
-            'programs' => $programs,
             'beranda' => $this->beranda,
-            'events' => $events,
-            'months' => $months,
+            'recentNews' => $this->recentNews,
+            'programs' => $this->programs,
+            'events' => $this->events,
+            'months' => $this->months,
             'selectedMonth' => $this->selectedMonth,
-        ]);
-    }
-
-    // Fungsi untuk memfilter tipe program
-    public function filterPrograms($type)
-    {
-        $this->filter = $type;
+        ])->title('Beranda - MAN 2 Samarinda');
     }
 }

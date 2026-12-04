@@ -7,7 +7,7 @@
             <p>Hubungi Kami Untuk Informasi Lebih Lanjut.</p>
             <nav class="breadcrumbs">
                 <ol>
-                    <li><a wire:navigate href="{{route('home')}}">Beranda</a></li>
+                    <li><a wire:navigate href="{{ route('home') }}">Beranda</a></li>
                     <li class="current">Kontak</li>
                 </ol>
             </nav>
@@ -29,7 +29,7 @@
                         </div>
                         <div class="info-content">
                             <h4>Alamat Madrasah</h4>
-                            <p>{{ $contact->alamat }}</p>
+                            <p>{{ $contact?->alamat ?? '-' }}</p>
                         </div>
                     </div>
                 </div>
@@ -41,7 +41,7 @@
                         </div>
                         <div class="info-content">
                             <h4>WhatsApp</h4>
-                            <p>{{ $contact->no_hp }}</p>
+                            <p>{{ $contact?->no_hp ?? '-' }}</p>
                         </div>
                     </div>
                 </div>
@@ -53,8 +53,8 @@
                         </div>
                         <div class="info-content">
                             <h4>Jam Operasional</h4>
-                            <p>{{ $contact->ket_1 }}</p>
-                            <p>{{ $contact->ket_2 }}</p>
+                            <p>{{ $contact?->ket_1 ?? '-' }}</p>
+                            <p>{{ $contact?->ket_2 ?? '-' }}</p>
                         </div>
                     </div>
                 </div>

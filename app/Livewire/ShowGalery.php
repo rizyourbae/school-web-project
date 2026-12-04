@@ -2,23 +2,38 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Gallery;
-use Livewire\WithPagination;
 use App\Models\GalleryHero;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class ShowGalery extends Component
 {
     use WithPagination;
-    public $perPage = 5;
+
+    public int $perPage = 5;
+
+    #[Computed]
+    public function hero(): ?GalleryHero
+    {
+        return Cache::remember(
+            'gallery.hero',
+            now()->addHours(6),
+            fn () => GalleryHero::query()->first()
+        );
+    }
+
     public function render()
     {
-        $galleries = Gallery::orderBy('id', 'desc')->paginate($this->perPage); 
-        $hero = GalleryHero::first();
+        $galleries = Gallery::query()
+            ->orderByDesc('id')
+            ->paginate($this->perPage);
 
         return view('livewire.show-galery', [
             'galleries' => $galleries,
-            'hero' => $hero,
-        ]);
+            'hero' => $this->hero,
+        ])->title('Galeri - MAN 2 Samarinda');
     }
 }

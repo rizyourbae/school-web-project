@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ClearsPublicCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Beranda extends Model
 {
+    use ClearsPublicCache;
     use HasFactory;
+
+    protected static array $cacheKeys = [
+        'home.beranda',
+    ];
+
     protected $fillable = [
         'header',
         'judul_1',
@@ -20,5 +27,4 @@ class Beranda extends Model
         'misi_depan',
         'nilai_depan',
     ];
-
 }

@@ -2,23 +2,37 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\News;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
 
 class NewsDetail extends Component
 {
-    public $id;
-    public $news;
+    #[Locked]
+    public int $newsId;
 
-    // Ini otomatis dipanggil saat route diakses
-    public function mount($id)
+    public function mount(int $id): void
     {
-        $this->id = $id;
-        $this->news = News::findOrFail($id);
+        $this->newsId = $id;
+        $this->news;
+    }
+
+    #[Computed]
+    public function news(): News
+    {
+        return Cache::remember(
+            "news.detail.{$this->newsId}",
+            now()->addHours(6),
+            fn () => News::query()->findOrFail($this->newsId)
+        );
     }
 
     public function render()
     {
-        return view('livewire.news-detail');
+        return view('livewire.news-detail', [
+            'news' => $this->news,
+        ])->title($this->news->title.' - MAN 2 Samarinda');
     }
 }

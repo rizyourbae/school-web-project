@@ -2,13 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ClearsPublicCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Profile;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Timeline extends Model
 {
+    use ClearsPublicCache;
     use HasFactory;
+
+    protected static array $cacheKeys = [
+        'about.profile',
+    ];
 
     protected $fillable = [
         'profile_id',
@@ -16,8 +22,8 @@ class Timeline extends Model
         'keterangan',
     ];
 
-    public function profile()
+    public function profile(): BelongsTo
     {
-        return $this->belongsTo(Profile::class); // Tidak perlu sebut foreign key lagi
+        return $this->belongsTo(Profile::class);
     }
 }

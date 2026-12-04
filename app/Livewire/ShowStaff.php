@@ -2,63 +2,88 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Teacher;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 
 class ShowStaff extends Component
 {
-    public $categories;
-    public $activeCategory;
-    public $q;
-    public $search_by = 'bidang'; // default radio: bidang (mapel)
+    #[Url(except: '')]
+    public string $activeCategory = '';
 
-    // Query string config
-    protected $queryString = [
-        'activeCategory' => ['except' => ''],
-        'q' => ['except' => ''],
-        'search_by' => ['except' => 'bidang'],
-    ];
+    #[Url(except: '')]
+    public string $q = '';
 
-    public function mount()
+    #[Url(except: 'nama')]
+    public string $search_by = 'nama';
+
+    public function mount(): void
     {
-        // Ambil semua kategori unik untuk sidebar
-        $this->categories = Teacher::select('category')->distinct()->pluck('category')->toArray();
+        if ($this->activeCategory === '') {
+            $this->activeCategory = $this->categories[0] ?? '';
+        }
+    }
 
-        // Set kategori aktif dari query string, default ke kategori pertama jika kosong
-        $this->activeCategory = $this->activeCategory ?? $this->categories[0] ?? null;
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function categories(): array
+    {
+        return Cache::remember(
+            'staff.categories',
+            now()->addHours(6),
+            fn () => Teacher::query()
+                ->whereNotNull('category')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category')
+                ->values()
+                ->all()
+        );
+    }
+
+    public function selectCategory(string $category): void
+    {
+        $this->activeCategory = $category;
+        $this->q = '';
     }
 
     public function render()
     {
-        $query = Teacher::query();
+        $searchTerm = trim($this->q);
+        $query = Teacher::query()->select(['id', 'name', 'position', 'subject', 'category', 'photo']);
 
-        if ($this->q) {
-            if ($this->search_by === 'bidang') {
-                $query->where('subject', 'like', "%{$this->q}%");
-            } elseif ($this->search_by === 'nama') {
-                $query->where('name', 'like', "%{$this->q}%");
-            } elseif ($this->search_by === 'jabatan') {
-                $query->where('position', 'like', "%{$this->q}%");
-            }
-            $staffs = $query->get();
+        if ($searchTerm !== '') {
+            $column = match ($this->search_by) {
+                'bidang' => 'subject',
+                'jabatan' => 'position',
+                default => 'name',
+            };
 
-            // Otomatis set sidebar ke kategori staff ditemukan pertama
-            if ($staffs->count() > 0) {
-                $this->activeCategory = $staffs->first()->category;
-            }
-        } else {
-            // Tidak sedang search, filter kategori aktif
-            $staffs = Teacher::query()
-                ->where('category', $this->activeCategory)
+            $staffs = $query
+                ->where($column, 'like', "%{$searchTerm}%")
+                ->orderBy('name')
                 ->get();
+
+            $displayCategory = $staffs->first()?->category ?? $this->activeCategory;
+        } else {
+            $staffs = $query
+                ->where('category', $this->activeCategory)
+                ->orderBy('name')
+                ->get();
+
+            $displayCategory = $this->activeCategory;
         }
 
         return view('livewire.show-staff', [
             'staffs' => $staffs,
             'categories' => $this->categories,
-            'activeCategory' => $this->activeCategory,
+            'activeCategory' => $displayCategory,
             'q' => $this->q,
             'search_by' => $this->search_by,
-        ]);
+        ])->title('Guru & Staff - MAN 2 Samarinda');
     }
 }
