@@ -22,6 +22,9 @@ class ShowEvent extends Component
     #[Url]
     public int $calendarMonth;
 
+    #[Url(except: null)]
+    public ?int $selectedDay = null;
+
     public function mount(): void
     {
         $year = (int) request()->query('calendarYear', now()->year);
@@ -29,6 +32,48 @@ class ShowEvent extends Component
 
         $this->calendarYear = max(2000, min(2100, $year));
         $this->calendarMonth = max(1, min(12, $month));
+
+        if ($this->selectedDay !== null) {
+            $daysInMonth = Carbon::create($this->calendarYear, $this->calendarMonth, 1)->daysInMonth;
+            $this->selectedDay = ($this->selectedDay >= 1 && $this->selectedDay <= $daysInMonth)
+                ? $this->selectedDay
+                : null;
+        }
+    }
+
+    public function previousMonth(): void
+    {
+        $prev = Carbon::create($this->calendarYear, $this->calendarMonth, 1)->subMonth();
+        $this->calendarYear = max(2000, $prev->year);
+        $this->calendarMonth = $prev->month;
+        $this->selectedDay = null;
+        $this->resetPage();
+    }
+
+    public function nextMonth(): void
+    {
+        $next = Carbon::create($this->calendarYear, $this->calendarMonth, 1)->addMonth();
+        $this->calendarYear = min(2100, $next->year);
+        $this->calendarMonth = $next->month;
+        $this->selectedDay = null;
+        $this->resetPage();
+    }
+
+    public function selectDate(int $day): void
+    {
+        $daysInMonth = Carbon::create($this->calendarYear, $this->calendarMonth, 1)->daysInMonth;
+        if ($day < 1 || $day > $daysInMonth) {
+            return;
+        }
+
+        $this->selectedDay = $this->selectedDay === $day ? null : $day;
+        $this->resetPage();
+    }
+
+    public function clearSelectedDate(): void
+    {
+        $this->selectedDay = null;
+        $this->resetPage();
     }
 
     #[Computed]
@@ -49,10 +94,16 @@ class ShowEvent extends Component
         $year = max(2000, min(2100, (int) $this->calendarYear));
         $month = max(1, min(12, (int) $this->calendarMonth));
 
-        $events = Event::query()
+        $eventsQuery = Event::query()
             ->select(['id', 'title', 'event_date', 'event_time', 'location', 'content'])
-            ->latestFirst()
-            ->paginate($this->perPage);
+            ->latestFirst();
+
+        if ($this->selectedDay !== null) {
+            $selectedDate = Carbon::create($year, $month, $this->selectedDay)->toDateString();
+            $eventsQuery->whereDate('event_date', $selectedDate);
+        }
+
+        $events = $eventsQuery->paginate($this->perPage);
 
         $calendarEvents = Event::query()
             ->select(['id', 'title', 'event_date'])

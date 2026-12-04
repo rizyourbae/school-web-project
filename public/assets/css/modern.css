@@ -1,0 +1,342 @@
+/*--------------------------------------------------------------
+# Modern UI/UX Upgrades (Phase 4.2 & 4.3)
+--------------------------------------------------------------*/
+:root {
+    --background-color: #f6faf8;
+    --heading-color: #1e3a4c;
+    --accent-color: #08915e;
+    --accent-hover: #067048;
+    --card-border-color: rgba(15, 23, 42, 0.08);
+    --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    --card-shadow-hover: 0 14px 32px rgba(8, 145, 94, 0.12);
+    --livewire-progress-bar-color: #08915e;
+}
+
+/* Header & Navigation Polish */
+.header {
+    transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease,
+        padding 0.3s ease;
+}
+
+.scrolled .header {
+    background-color: rgba(18, 36, 48, 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+
+/* Hero Section Modern Polish */
+.hero .hero-container {
+    min-height: 86vh;
+    padding: 140px 0 72px 0;
+}
+
+.hero .hero-container .overlay {
+    background: linear-gradient(
+        135deg,
+        rgba(11, 27, 38, 0.84) 0%,
+        rgba(8, 56, 42, 0.68) 60%,
+        rgba(11, 27, 38, 0.78) 100%
+    );
+}
+
+.hero .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(8, 145, 94, 0.22);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    color: #d1fae5;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 18px;
+}
+
+.hero .hero-container .hero-content h1 {
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    letter-spacing: -0.02em;
+}
+
+.hero .hero-container .hero-content .cta-buttons a {
+    border-radius: 10px;
+}
+
+.hero .hero-container .hero-content .cta-buttons .btn-secondary {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(6px);
+}
+
+.hero .hero-container .hero-content .cta-buttons .btn-secondary:hover {
+    background-color: #ffffff;
+    color: var(--heading-color);
+    border-color: #ffffff;
+}
+
+.hero .hero-container .stats-card {
+    background-color: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    padding: 28px;
+}
+
+.hero .hero-container .stats-card .stats-header h3 {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+
+.hero .hero-container .stats-card .stats-grid {
+    gap: 18px;
+}
+
+.hero .hero-container .stats-card .stats-grid .stat-item {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.hero .hero-container .stats-card .stats-grid .stat-item .stat-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+    border-radius: 10px;
+}
+
+.hero .hero-container .stats-card .stats-grid .stat-item .stat-content h4 {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.hero .event-ticker {
+    padding: 16px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Value Cards (Visi, Misi, Nilai) */
+.about .mission-vision-row .value-card {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+}
+
+.about .mission-vision-row .value-card:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+/* Recent News Section */
+.recent-news article {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    padding: 22px;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.recent-news article:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.recent-news .post-img {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+    margin: -22px -22px 18px -22px;
+    overflow: hidden;
+    background-color: #e9f0ec;
+}
+
+.recent-news .post-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.recent-news article:hover .post-img img {
+    transform: scale(1.06);
+}
+
+.recent-news .post-category-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background-color: rgba(8, 145, 94, 0.92);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+}
+
+.recent-news .title {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    margin-bottom: 16px;
+}
+
+.recent-news .post-meta {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* Featured Programs Section */
+.featured-programs .program-filters li {
+    user-select: none;
+    border: 1px solid transparent;
+}
+
+.featured-programs .program-item {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    margin-bottom: 0;
+}
+
+.featured-programs .program-item:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.featured-programs .program-image-wrapper {
+    min-height: 210px;
+}
+
+/* Events Section */
+.events .event-card {
+    border: 1px solid var(--card-border-color);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+}
+
+.events .event-card:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.events .event-card .event-content h3 {
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+/* Phase 4.3: Reusable Filter Pills (Berita & Galeri) */
+.filter-pill {
+    appearance: none;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background-color: #ffffff;
+    color: var(--heading-color);
+    padding: 6px 15px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background-color: #ecfdf5;
+}
+
+.filter-pill.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(8, 145, 94, 0.25);
+}
+
+/* Related News Cards */
+.related-news-card {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.related-news-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover) !important;
+}
+
+.related-news-thumb {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: #e9f0ec;
+}
+
+/* Interactive Calendar Day Buttons */
+.event-calendar .day {
+    padding: 0;
+}
+
+.event-calendar .calendar-day-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.event-calendar .calendar-day-btn:hover {
+    background-color: rgba(8, 145, 94, 0.12);
+}
+
+.event-calendar .day.is-selected .calendar-day-btn {
+    background-color: var(--accent-color);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.event-calendar .day.is-selected .dot {
+    background: #ffffff !important;
+}
+
+/* Staff Cards Uniformity */
+.faculty--staff .faculty-card .faculty-image {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.faculty--staff .faculty-card .faculty-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 576px) {
+    .hero .hero-container {
+        padding: 112px 0 48px 0;
+    }
+
+    .hero .hero-eyebrow {
+        display: flex;
+        justify-content: center;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero .event-ticker .ticker-item {
+        justify-content: center;
+        text-align: center;
+    }
+}

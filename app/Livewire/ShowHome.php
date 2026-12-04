@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Beranda;
+use App\Models\Contact;
 use App\Models\Event;
 use App\Models\News;
 use App\Models\Program;
@@ -25,6 +26,16 @@ class ShowHome extends Component
             'home.beranda',
             now()->addHours(6),
             fn () => Beranda::query()->first()
+        );
+    }
+
+    #[Computed]
+    public function contact(): ?Contact
+    {
+        return Cache::remember(
+            'contact.info',
+            now()->addHours(6),
+            fn () => Contact::query()->first()
         );
     }
 
@@ -121,6 +132,7 @@ class ShowHome extends Component
     {
         return view('livewire.show-home', [
             'beranda' => $this->beranda,
+            'contact' => $this->contact,
             'recentNews' => $this->recentNews,
             'programs' => $this->programs,
             'events' => $this->events,

@@ -249,4 +249,40 @@
     document.addEventListener("DOMContentLoaded", initPageFeatures);
     document.addEventListener("livewire:navigating", closeMobileNav);
     document.addEventListener("livewire:navigated", initPageFeatures);
+
+    document.addEventListener("livewire:init", function () {
+        if (window.Livewire && typeof window.Livewire.hook === "function") {
+            window.Livewire.hook("morph.updating", ({ el, toEl }) => {
+                if (!el || !toEl || el.nodeType !== 1 || toEl.nodeType !== 1) {
+                    return;
+                }
+                if (
+                    el.hasAttribute("data-aos") &&
+                    toEl.hasAttribute("data-aos")
+                ) {
+                    if (el.classList.contains("aos-init")) {
+                        toEl.classList.add("aos-init");
+                    }
+                    if (el.classList.contains("aos-animate")) {
+                        toEl.classList.add("aos-animate");
+                    }
+                }
+            });
+
+            window.Livewire.hook("commit", ({ succeed }) => {
+                succeed(() => {
+                    queueMicrotask(() => {
+                        initGLightbox();
+                        if (typeof AOS !== "undefined") {
+                            if (typeof AOS.refreshHard === "function") {
+                                AOS.refreshHard();
+                            } else if (typeof AOS.refresh === "function") {
+                                AOS.refresh();
+                            }
+                        }
+                    });
+                });
+            });
+        }
+    });
 })();

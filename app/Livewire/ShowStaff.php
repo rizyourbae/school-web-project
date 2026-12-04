@@ -51,6 +51,11 @@ class ShowStaff extends Component
         $this->q = '';
     }
 
+    public function resetSearch(): void
+    {
+        $this->q = '';
+    }
+
     public function render()
     {
         $searchTerm = trim($this->q);

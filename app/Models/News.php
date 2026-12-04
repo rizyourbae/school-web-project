@@ -32,6 +32,7 @@ class News extends Model
         return [
             'home.recent_news',
             'news.hero',
+            'news.categories',
             "news.detail.{$model->getKey()}",
         ];
     }

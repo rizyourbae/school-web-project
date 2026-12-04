@@ -10,11 +10,11 @@
     <!-- Campus Facilities Section -->
     <section id="campus-facilities" class="campus-facilities section">
 
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="container">
             <!-- Introduction -->
             <div class="intro-row">
                 <div class="row align-items-center">
-                    <div class="col-lg-6" data-aos="fade-right" data-aos-delay="200">
+                    <div class="col-lg-6">
                         <div class="intro-content">
                             <h2 class="fw-bold">Jelajahi Fasilitas Madrasah Kami</h2>
                             <p>Madrasah kami menyediakan fasilitas terbaik yang mendukung aktivitas belajar,
@@ -30,7 +30,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
+                    <div class="col-lg-6">
                         <div class="intro-image-container">
                             @if ($mainFacility)
                             <div class="intro-image main-image">
@@ -50,22 +50,32 @@
             </div>
 
             <!-- Campus Gallery -->
-            <div class="campus-gallery-section" data-aos="fade-up" data-aos-delay="300">
+            <div class="campus-gallery-section">
                 <div class="section-header text-center">
                     <h3>Kolase Fasilitas Madrasah</h3>
                     <p>Beragam fasilitas modern dan lengkap tersedia di madrasah kami untuk mendukung pembelajaran,
                         pengembangan bakat, serta kenyamanan seluruh warga madrasah.</p>
                 </div>
-                <div class="gallery-grid">
+                <div class="gallery-grid" wire:loading.class="opacity-50">
                     @forelse ($galleryFacilities as $facility)
-                    <div class="gallery-item{{ $loop->first ? ' large' : '' }}" data-aos="zoom-in"
-                        data-aos-delay="{{ 100 + $loop->index * 100 }}">
-                        <img src="{{ $facility->image ? asset('storage/' . $facility->image) : asset('assets/img/education/campus-1.webp') }}"
+                    @php
+                    $facilityImg = $facility->image ? asset('storage/' . $facility->image) : asset('assets/img/education/campus-1.webp');
+                    @endphp
+                    <a href="{{ $facilityImg }}"
+                        wire:key="facility-{{ $facility->id }}"
+                        class="gallery-item{{ $loop->first ? ' large' : '' }} glightbox text-decoration-none"
+                        data-gallery="facility-gallery"
+                        data-title="{{ $facility->name }}"
+                        @if ($facility->description) data-description="{{ $facility->description }}" @endif>
+                        <img src="{{ $facilityImg }}"
                             alt="{{ $facility->name }}" class="img-fluid" loading="lazy">
                         <div class="gallery-overlay">
                             <h4>{{ $facility->name }}</h4>
+                            @if ($facility->description)
+                            <p class="small text-white-50 mb-0 mt-1">{{ \Illuminate\Support\Str::limit($facility->description, 75) }}</p>
+                            @endif
                         </div>
-                    </div>
+                    </a>
                     @empty
                     <div class="col-12">
                         <x-empty-state icon="bi-building" title="Belum ada galeri fasilitas"
@@ -75,7 +85,7 @@
                 </div>
             </div> <!-- End Campus Gallery -->
 
-            <div class="pagination-wrapper" data-aos="fade-up" data-aos-delay="400">
+            <div class="pagination-wrapper mt-4">
                 {{ $galleryFacilities->links('pagination::bootstrap-5') }}
             </div>
 

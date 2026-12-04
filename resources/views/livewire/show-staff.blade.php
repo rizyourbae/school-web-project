@@ -10,14 +10,20 @@
     <!-- Faculty  Staff Section -->
     <section id="faculty--staff" class="faculty--staff section">
 
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="container">
 
             <div class="row mb-5">
                 <div class="col-lg-8 mx-auto">
-                    <form wire:submit.prevent="$refresh" class="search-container" data-aos="fade-up" data-aos-delay="200">
+                    <form wire:submit.prevent="$refresh" class="search-container">
                         <div class="input-group">
                             <input type="text" wire:model.live.debounce.300ms="q" class="form-control"
                                 placeholder="Kolom Pencarian">
+                            @if ($q !== '')
+                            <button class="btn btn-outline-secondary" type="button" wire:click="resetSearch"
+                                aria-label="Reset pencarian" title="Reset pencarian">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                            @endif
                             <button class="btn search-btn" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
                         </div>
                         <div class="filters mt-3">
@@ -42,7 +48,7 @@
             </div>
 
             <div class="row">
-                <div class="col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="col-lg-3">
                     <div class="departments-nav">
                         <h4 class="departments-title">Bidang</h4>
                         <ul class="nav nav-tabs flex-column">
@@ -59,14 +65,19 @@
                     </div>
                 </div>
 
-                <div class="col-lg-9" data-aos="fade-up" data-aos-delay="400">
-                    <div class="department-info mb-4">
-                        <h3>{{ $q ? 'Hasil Pencarian' : 'Bidang ' . $activeCategory }}</h3>
+                <div class="col-lg-9">
+                    <div class="department-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                        <h3 class="mb-0">{{ $q ? 'Hasil Pencarian' : 'Bidang ' . $activeCategory }}</h3>
+                        @if ($q !== '')
+                        <button type="button" wire:click="resetSearch" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Pencarian
+                        </button>
+                        @endif
                     </div>
                     <div class="row g-4" wire:loading.class="opacity-50">
                         @forelse ($staffs as $staff)
-                        <div class="col-md-6 col-lg-4">
-                            <div class="faculty-card">
+                        <div class="col-md-6 col-lg-4" wire:key="staff-{{ $staff->id }}">
+                            <div class="faculty-card h-100">
                                 <div class="faculty-image">
                                     <img src="{{ $staff->photo ? asset('storage/' . $staff->photo) : asset('assets/img/education/teacher-1.webp') }}"
                                         class="img-fluid" alt="{{ $staff->name }}" loading="lazy">
@@ -86,7 +97,13 @@
                         <div class="col-12">
                             <x-empty-state icon="bi-person-x"
                                 :title="$q ? 'Data tidak ditemukan' : 'Belum ada data'"
-                                :message="$q ? 'Tidak ada guru atau staf yang cocok dengan pencarian Anda.' : 'Belum ada data untuk kategori ' . $activeCategory . '.'" />
+                                :message="$q ? 'Tidak ada guru atau staf yang cocok dengan pencarian Anda.' : 'Belum ada data untuk kategori ' . $activeCategory . '.'">
+                                @if ($q !== '')
+                                <button type="button" wire:click="resetSearch" class="btn btn-outline-success rounded-pill px-4">
+                                    Reset Pencarian
+                                </button>
+                                @endif
+                            </x-empty-state>
                         </div>
                         @endforelse
                     </div>
