@@ -13,6 +13,11 @@ use App\Models\Facility;
 use App\Models\FacilityStat;
 use App\Models\Gallery;
 use App\Models\GalleryHero;
+use App\Models\KkmEvent;
+use App\Models\KkmLeader;
+use App\Models\KkmNews;
+use App\Models\KkmProfile;
+use App\Models\KkmTimeline;
 use App\Models\Leader;
 use App\Models\News;
 use App\Models\Profile;
@@ -54,15 +59,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
 
-        foreach ([News::class, Event::class, Gallery::class, GalleryHero::class, Download::class] as $editorialModel) {
+        foreach ([News::class, Event::class, Gallery::class, GalleryHero::class, Download::class, KkmNews::class, KkmEvent::class] as $editorialModel) {
             Gate::policy($editorialModel, EditorialContentPolicy::class);
         }
 
-        foreach ([Teacher::class, Leader::class, Facility::class, FacilityStat::class, Program::class, Extracurricular::class, Achievement::class] as $operationalModel) {
+        foreach ([Teacher::class, Leader::class, Facility::class, FacilityStat::class, Program::class, Extracurricular::class, Achievement::class, KkmLeader::class] as $operationalModel) {
             Gate::policy($operationalModel, OperationalDataPolicy::class);
         }
 
-        foreach ([Beranda::class, Profile::class, Timeline::class, Contact::class] as $settingsModel) {
+        foreach ([Beranda::class, Profile::class, Timeline::class, Contact::class, KkmProfile::class, KkmTimeline::class] as $settingsModel) {
             Gate::policy($settingsModel, AdminSettingsPolicy::class);
         }
 

@@ -3,9 +3,11 @@
 namespace App\Livewire;
 
 use App\Models\News;
+use App\Support\SeoSchema;
 use App\Support\ShareLinks;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -41,8 +43,29 @@ class NewsDetail extends Component
             ->where('id', '!=', $this->news->id)
             ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$this->news->category])
             ->latestPublished()
-            ->take(3)
+            ->take(4)
             ->get();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function categories(): array
+    {
+        return Cache::remember(
+            'news.categories',
+            now()->addHours(6),
+            fn () => News::query()
+                ->published()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category')
+                ->values()
+                ->all()
+        );
     }
 
     #[Computed]
@@ -53,30 +76,41 @@ class NewsDetail extends Component
         return max(1, (int) ceil($wordCount / 200));
     }
 
+    public function resolveImageUrl(?string $path): string
+    {
+        if (filled($path) && Storage::disk('public')->exists($path)) {
+            return asset('storage/'.$path);
+        }
+
+        return asset('assets/img/blog/blog-post-1.webp');
+    }
+
     public function render()
     {
         $news = $this->news;
         $plainExcerpt = Str::of(strip_tags((string) $news->content))->squish()->limit(155, '...')->toString();
-        $ogImage = $news->image
-            ? asset('storage/'.$news->image)
-            : asset('assets/img/blog/blog-post-1.webp');
-
+        $fallbackImageUrl = asset('assets/img/blog/blog-post-1.webp');
+        $imageUrl = $this->resolveImageUrl($news->image);
         $canonicalUrl = route('berita.detail', $news);
 
         return view('livewire.news-detail', [
             'news' => $news,
+            'imageUrl' => $imageUrl,
+            'fallbackImageUrl' => $fallbackImageUrl,
             'relatedNews' => $this->relatedNews,
+            'categories' => $this->categories,
             'readingMinutes' => $this->readingMinutes,
             'shareLinks' => ShareLinks::for($canonicalUrl, $news->title),
+            'schemaJsonLd' => SeoSchema::newsArticle($news, $canonicalUrl, $imageUrl, $plainExcerpt),
         ])
             ->title($news->title.' - MAN 2 Samarinda')
             ->layoutData([
                 'description' => $plainExcerpt !== '' ? $plainExcerpt : $news->title.' - Berita resmi MAN 2 Samarinda.',
                 'ogType' => 'article',
-                'ogImage' => $ogImage,
+                'ogImage' => $imageUrl,
                 'ogImageAlt' => $news->title,
                 'canonical' => $canonicalUrl,
-                'publishedTime' => $news->date?->toIso8601String(),
+                'publishedTime' => ($news->published_at ?? $news->date)?->toIso8601String(),
                 'articleSection' => $news->category,
             ]);
     }

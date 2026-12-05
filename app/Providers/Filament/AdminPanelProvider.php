@@ -13,7 +13,6 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -36,10 +35,10 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile()
             ->spa()
-            ->darkMode(true)
+            ->darkMode(false)
             ->font('Plus Jakarta Sans')
             ->viteTheme('resources/css/filament/admin/app.css')
-            ->sidebarFullyCollapsibleOnDesktop()
+            ->sidebarCollapsibleOnDesktop()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->colors([
                 'primary' => Color::hex('#08915e'),
@@ -66,6 +65,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Beranda & Profil'),
                 NavigationGroup::make('Publikasi & Media'),
                 NavigationGroup::make('SDM & Fasilitas'),
+                NavigationGroup::make('KKM-MA'),
                 NavigationGroup::make('Informasi Kontak'),
                 NavigationGroup::make('Sistem & Keamanan'),
             ])
@@ -76,7 +76,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

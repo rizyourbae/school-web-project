@@ -4,6 +4,8 @@ use App\Http\Controllers\DownloadFileController;
 use App\Http\Controllers\EventIcsController;
 use App\Http\Controllers\SitemapController;
 use App\Livewire\EventDetail;
+use App\Livewire\KkmEventDetail;
+use App\Livewire\KkmNewsDetail;
 use App\Livewire\NewsDetail;
 use App\Livewire\ShowAbout;
 use App\Livewire\ShowContact;
@@ -13,6 +15,7 @@ use App\Livewire\ShowExtracurricular;
 use App\Livewire\ShowFacility;
 use App\Livewire\ShowGalery;
 use App\Livewire\ShowHome;
+use App\Livewire\ShowKkmPortal;
 use App\Livewire\ShowNews;
 use App\Livewire\ShowSearch;
 use App\Livewire\ShowSpmb;
@@ -54,6 +57,9 @@ Route::get('/ekstrakurikuler', ShowExtracurricular::class)->name('ekstrakurikule
 Route::get('/unduhan', ShowDownload::class)->name('unduhan');
 Route::get('/unduhan/{download}/file', DownloadFileController::class)->name('unduhan.file');
 Route::get('/spmb', ShowSpmb::class)->name('spmb');
+Route::get('/kkm-ma', ShowKkmPortal::class)->name('kkm.index');
+Route::get('/kkm-ma/berita/{slug}', KkmNewsDetail::class)->name('kkm.berita.detail');
+Route::get('/kkm-ma/kegiatan/{slug}', KkmEventDetail::class)->name('kkm.kegiatan.detail');
 Route::get('/cari', ShowSearch::class)->name('cari');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

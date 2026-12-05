@@ -14,6 +14,12 @@ class EditEvent extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('view_public')
+                ->label('Lihat di Website')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn (): string => route('informasi.detail', $this->record), shouldOpenInNewTab: true)
+                ->visible(fn (): bool => $this->record->isPublished()),
             Actions\DeleteAction::make(),
         ];
     }

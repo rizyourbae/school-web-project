@@ -124,6 +124,10 @@
                         </ul>
                     </li>
                     <li>
+                        <a wire:navigate href="{{ route('kkm.index') }}"
+                            class="{{ request()->routeIs('kkm.*') ? 'active' : '' }}">KKM-MA</a>
+                    </li>
+                    <li>
                         <a wire:navigate href="{{ route('kontak') }}"
                             class="{{ request()->routeIs('kontak') ? 'active' : '' }}">Kontak</a>
                     </li>
@@ -204,6 +208,7 @@
                         <li><a wire:navigate href="{{ route('ekstrakurikuler') }}">Ekstrakurikuler &amp; Prestasi</a></li>
                         <li><a wire:navigate href="{{ route('unduhan') }}">Pusat Unduhan</a></li>
                         <li><a wire:navigate href="{{ route('spmb') }}">Informasi SPMB / PPDB</a></li>
+                        <li><a wire:navigate href="{{ route('kkm.index') }}">Portal KKM-MA</a></li>
                         <li><a wire:navigate href="{{ route('galeri') }}">Galeri Kegiatan</a></li>
                         <li><a wire:navigate href="{{ route('informasi') }}">Kalender &amp; Agenda</a></li>
                         <li><a href="https://maps.google.com/?q={{ urlencode('Madrasah Aliyah Negeri 2 Samarinda') }}" target="_blank" rel="noopener noreferrer">Peta Lokasi (Google Maps)</a></li>

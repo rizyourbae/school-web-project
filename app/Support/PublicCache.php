@@ -34,6 +34,10 @@ class PublicCache
         'achievements.latest',
         'downloads.active',
         'spmb.brochures',
+        'kkm.profile',
+        'kkm.leaders',
+        'kkm.news.latest',
+        'kkm.events.latest',
         'sitemap.xml',
     ];
 

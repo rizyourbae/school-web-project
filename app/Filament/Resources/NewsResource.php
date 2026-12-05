@@ -14,6 +14,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
@@ -99,10 +100,11 @@ class NewsResource extends Resource
                 Group::make()
                     ->columnSpan(['lg' => 2])
                     ->schema([
-                        Section::make('Konten Berita')
+                        Section::make('Tulis Berita')
                             ->schema([
                                 TextInput::make('title')
                                     ->label('Judul Berita')
+                                    ->placeholder('Tulis judul berita yang jelas dan informatif...')
                                     ->required()
                                     ->maxLength(200)
                                     ->live(onBlur: true)
@@ -111,8 +113,22 @@ class NewsResource extends Resource
                                             $set('slug', Str::slug((string) $state));
                                         }
                                     }),
+                                RichEditor::make('content')
+                                    ->label('Isi Berita')
+                                    ->fileAttachmentsDisk('public')
+                                    ->fileAttachmentsDirectory('uploads/berita/inline')
+                                    ->extraInputAttributes(['style' => 'min-height: 360px'])
+                                    ->required()
+                                    ->live(onBlur: true),
+                            ]),
+
+                        Section::make('SEO & Tautan Bagikan')
+                            ->description('Slug URL otomatis dibuat dari judul. Buka bagian ini jika ingin menyesuaikan.')
+                            ->collapsed()
+                            ->schema([
                                 TextInput::make('slug')
                                     ->label('Slug URL')
+                                    ->prefix('.../berita/')
                                     ->placeholder('otomatis-dari-judul-berita')
                                     ->helperText('URL unik berita. Otomatis dibuat dari judul jika dikosongkan.')
                                     ->maxLength(220)
@@ -123,57 +139,8 @@ class NewsResource extends Resource
                                         $get('id'),
                                         'berita'
                                     )),
-                                RichEditor::make('content')
-                                    ->label('Isi Berita')
-                                    ->fileAttachmentsDisk('public')
-                                    ->fileAttachmentsDirectory('uploads/berita/inline')
-                                    ->required()
-                                    ->live(onBlur: true),
-                            ]),
-                    ]),
-
-                Group::make()
-                    ->columnSpan(['lg' => 1])
-                    ->schema([
-                        Section::make('Publikasi & Metadata')
-                            ->schema([
-                                Select::make('status')
-                                    ->label('Status Publikasi')
-                                    ->options(News::statusOptions())
-                                    ->default(News::STATUS_PUBLISHED)
-                                    ->required()
-                                    ->native(false),
-                                DateTimePicker::make('published_at')
-                                    ->label('Jadwal Tayang (Opsional)')
-                                    ->helperText('Kosongkan untuk langsung tayang saat status Terbit.')
-                                    ->seconds(false)
-                                    ->nullable(),
-                                DatePicker::make('date')
-                                    ->label('Tanggal Berita')
-                                    ->default(now())
-                                    ->required(),
-                                Select::make('category')
-                                    ->label('Kategori')
-                                    ->options(self::categoryOptions())
-                                    ->searchable()
-                                    ->required(),
-                                TextInput::make('author')
-                                    ->label('Penulis')
-                                    ->placeholder('Humas MAN 2 Samarinda')
-                                    ->nullable(),
-                            ]),
-
-                        Section::make('Gambar Sampul')
-                            ->schema([
-                                OptimizedImageUpload::make('image', 'uploads/berita', maxWidth: 1600, recommendedRatio: '16:9')
-                                    ->label('Gambar Utama')
-                                    ->nullable(),
-                            ]),
-
-                        Section::make('Pratinjau Tautan Bagikan')
-                            ->schema([
                                 Placeholder::make('share_preview')
-                                    ->hiddenLabel()
+                                    ->label('Pratinjau Tautan Bagikan')
                                     ->content(fn (Get $get) => ShareLinks::previewHtml(
                                         title: $get('title'),
                                         slug: $get('slug'),
@@ -183,6 +150,59 @@ class NewsResource extends Resource
                                         fallbackSlug: 'judul-berita',
                                         fallbackExcerpt: 'Ringkasan artikel berita akan tampil di sini saat dibagikan ke WhatsApp atau Google.',
                                     )),
+                            ]),
+                    ]),
+
+                Group::make()
+                    ->columnSpan(['lg' => 1])
+                    ->schema([
+                        Section::make('Gambar Sampul')
+                            ->schema([
+                                OptimizedImageUpload::make('image', 'uploads/berita', maxWidth: 1600, recommendedRatio: '16:9')
+                                    ->hiddenLabel()
+                                    ->imagePreviewHeight('200')
+                                    ->openable()
+                                    ->downloadable()
+                                    ->nullable(),
+                            ]),
+
+                        Section::make('Publikasi & Kategori')
+                            ->schema([
+                                ToggleButtons::make('status')
+                                    ->label('Status Publikasi')
+                                    ->inline()
+                                    ->options(News::statusOptions())
+                                    ->icons([
+                                        News::STATUS_PUBLISHED => 'heroicon-o-check-circle',
+                                        News::STATUS_DRAFT => 'heroicon-o-pencil-square',
+                                    ])
+                                    ->colors([
+                                        News::STATUS_PUBLISHED => 'success',
+                                        News::STATUS_DRAFT => 'gray',
+                                    ])
+                                    ->default(News::STATUS_PUBLISHED)
+                                    ->live()
+                                    ->required(),
+                                DateTimePicker::make('published_at')
+                                    ->label('Jadwal Tayang (Opsional)')
+                                    ->helperText('Kosongkan untuk langsung tayang.')
+                                    ->seconds(false)
+                                    ->visible(fn (Get $get): bool => $get('status') === News::STATUS_PUBLISHED)
+                                    ->nullable(),
+                                Select::make('category')
+                                    ->label('Kategori')
+                                    ->options(self::categoryOptions())
+                                    ->searchable()
+                                    ->required(),
+                                DatePicker::make('date')
+                                    ->label('Tanggal Berita')
+                                    ->default(now())
+                                    ->required(),
+                                TextInput::make('author')
+                                    ->label('Penulis')
+                                    ->default(fn (): ?string => auth()->user()?->name)
+                                    ->placeholder('Humas MAN 2 Samarinda')
+                                    ->nullable(),
                             ]),
                     ]),
             ]);

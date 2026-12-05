@@ -206,4 +206,34 @@ class PhaseThreeFeaturesTest extends TestCase
             ->assertStatus(404)
             ->assertSee('Halaman Tidak Ditemukan');
     }
+
+    public function test_news_detail_renders_json_ld_schema_sidebar_and_image_fallback(): void
+    {
+        $main = News::create([
+            'title' => 'MAN 2 Samarinda Sabet Dua Perunggu OMI Nasional',
+            'author' => 'Evi Gustiana',
+            'date' => today(),
+            'category' => 'Prestasi',
+            'image' => 'uploads/berita/missing-file.webp',
+            'status' => News::STATUS_PUBLISHED,
+            'content' => '<p>Dua siswa MAN 2 Samarinda kembali mengharumkan nama madrasah.</p>',
+        ]);
+
+        News::create([
+            'title' => 'Berita Terkait Lainnya',
+            'date' => today()->subDay(),
+            'category' => 'Prestasi',
+            'status' => News::STATUS_PUBLISHED,
+            'content' => '<p>Konten berita terkait.</p>',
+        ]);
+
+        $this->get(route('berita.detail', $main))
+            ->assertStatus(200)
+            ->assertSee('"@type":"NewsArticle"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('blog-post-1.webp', false)
+            ->assertSee('Berita Lainnya')
+            ->assertSee('Kategori Berita')
+            ->assertSee('Berita Terkait Lainnya');
+    }
 }

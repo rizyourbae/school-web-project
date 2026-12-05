@@ -23,6 +23,7 @@ class SitemapController extends Controller
                 ['loc' => route('ekstrakurikuler'), 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => null],
                 ['loc' => route('unduhan'), 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => null],
                 ['loc' => route('spmb'), 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => null],
+                ['loc' => route('kkm.index'), 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => null],
                 ['loc' => route('kontak'), 'changefreq' => 'monthly', 'priority' => '0.7', 'lastmod' => null],
                 ['loc' => route('cari'), 'changefreq' => 'weekly', 'priority' => '0.5', 'lastmod' => null],
             ]);
